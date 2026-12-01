@@ -296,6 +296,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
    <div class="ml">
     <div class="nm" style="margin-bottom:16px"><span class="rq">*</span>模版名称:<div class="ni" id="niBox"><input id="tplName" maxlength="30" placeholder="请输入模版名称" style="border:0;outline:0;flex:1;font-size:11px;color:#1f2329;background:transparent"><span id="nameCnt">0/30</span></div><span class="er" id="nameErr" style="display:none">请填写模版名称</span></div>
     <div class="ar-t sb" id="subArea"><span style="grid-column:1/3"><b>订阅区域:</b></span></div>
+    <div id="subErr" style="display:none;color:#f23a4e;font-size:10px;margin:-6px 0 10px 30px"></div>
     <div class="ar-t"><span class="rq" style="color:#f23a4e;margin-right:3px">*</span><b>常规区域:</b></div>
     <div class="cards" id="regCards"><div class="add" id="regAdd"><span>+</span>添加档位</div></div>
     <div id="areaErr" style="display:none;color:#f23a4e;font-size:10px;margin:-4px 0 0 81px">订阅区域和常规区域至少配置一项</div>
@@ -353,14 +354,34 @@ document.getElementById('addBtn').onclick=function(){
 document.getElementById('regAdd').onclick=function(){setAmt('');document.getElementById('bon').value='';document.getElementById('mask2').style.display='block';};
 document.getElementById('m2x').onclick=function(){document.getElementById('mask2').style.display='none';};
 function discVal(){var d=document.querySelector('#subArea select.disc');return d?d.value:'';}
-function discParts(v){var a=v.split('|');return {np:a[0],op:a[1],off:a[2]};}
-function discHtml(v){var d=discParts(v);return '<span class="dsc"><span class="np">$ '+d.np+'</span><span class="op">$'+d.op+'</span><span class="off">'+d.off+'% OFF</span></span>';}
+function num(a,b){return parseFloat(a.replace('$',''))-parseFloat(b.replace('$',''));}
+function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i}).sort(num);}
+function discPrices(){return uniq(CFG[MODE].disc.opts.map(function(o){return '$'+o[0]}));}
+function weeklyFor(dv){var dc=CFG[MODE].disc,base=CFG[MODE].subs.filter(function(x){return x[0]===dc.after})[0][1];
+ if(dv)return uniq(dc.opts.filter(function(o){return '$'+o[0]===dv}).map(function(o){return '$'+o[1]}));
+ return uniq(dc.opts.map(function(o){return '$'+o[1]}).concat(base));}
+function offOf(dv,wv){var o=CFG[MODE].disc.opts.filter(function(o){return '$'+o[0]===dv&&'$'+o[1]===wv})[0];return o?o[2]:Math.round((1-num(dv,'0')/num(wv,'0'))*100);}
+function weeklySel(){var dc=CFG[MODE].disc,r=null;if(!dc)return null;document.querySelectorAll('#subArea select:not(.disc)').forEach(function(x,i){if(CFG[MODE].subs[i][0]===dc.after)r=x;});return r;}
+function link(){
+ var dc=CFG[MODE].disc;if(!dc)return;
+ var ds=document.querySelector('#subArea select.disc'),ws=weeklySel();if(!ds||!ws)return;
+ var list=weeklyFor(ds.value);
+ if(ws.value&&list.indexOf(ws.value)<0)ws.value='';
+ var cur=[].slice.call(ws.options).filter(function(o){return o.value}).map(function(o){return o.value}).join(',');
+ if(cur!==list.join(',')){var keep=ws.value;ws.innerHTML='<option value="">请选择</option>'+list.map(function(p){return '<option>'+p+'</option>'}).join('');ws.value=keep;}
+ ds.nextElementSibling.classList.toggle('dis',!!ws.value&&!ds.value);
+ ws.nextElementSibling.classList.remove('dis');
+ var lb=ws.previousElementSibling,st=lb.querySelector('.wreq');
+ if(ds.value&&!st)lb.insertAdjacentHTML('afterbegin','<span class="wreq" style="color:#f23a4e;margin-right:3px">*</span>');
+ if(!ds.value&&st)st.remove();
+}
 var CD=299;function cdText(){return '0'+Math.floor(CD/60)+':'+('0'+CD%60).slice(-2);}
 setInterval(function(){CD=CD>0?CD-1:299;document.querySelectorAll('#pv .cd').forEach(function(e){e.textContent=cdText();});},1000);
 function subVals(){return [].map.call(document.querySelectorAll('#subArea select:not(.disc)'),function(x){return x.value});}
 function renderPv(){
  sddSync();
  var ae=document.getElementById('areaErr');if(ae)ae.style.display='none';
+ var se0=document.getElementById('subErr');if(se0)se0.style.display='none';
  var v=subVals(),cs=[].slice.call(document.querySelectorAll('#regCards .rc'));
  var pv=document.getElementById('pv'),pv2=document.getElementById('pv2');
  pv.style.display='none';pv2.style.display='none';
@@ -372,9 +393,11 @@ function renderPv(){
  cards.forEach(function(cd){
   var el=document.getElementById(cd[1]),p=el.parentNode,i=names.indexOf(cd[0]),val=i<0?'':v[i];
   p.classList.remove('fc');
-  if(cd[0]==='周卡'&&dv){var d=discParts(dv);el.innerHTML='$'+d.np+'<s>$'+d.op+'</s>';document.getElementById('fcTag').innerHTML=d.off+'% OFF | <span class="cd">'+cdText()+'</span>';document.getElementById('fcLine').textContent='$'+d.np+' First Week, Then $'+d.op+'/Week';val='x';}
+  var fc=cd[0]==='周卡'&&dv&&val;
+  if(fc){var off=offOf(dv,val);el.innerHTML=dv+'<s>'+val+'</s>';document.getElementById('fcTag').innerHTML=off+'% OFF | <span class="cd">'+cdText()+'</span>';document.getElementById('fcLine').textContent=dv+' First Week, Then '+val+'/Week';}
+  else if(cd[0]==='周卡'&&dv){el.textContent=dv;val='x';}
   else if(val){el.textContent=val.charAt(0)==='$'?val:'$'+val;}
-  if(val){p.style.display='block';p.className='pl'+(k==0?' sel':'')+(cd[0]==='周卡'&&dv?' fc':'');k++;}else p.style.display='none';
+  if(val){p.style.display='block';p.className='pl'+(k==0?' sel':'')+(fc?' fc':'');k++;}else p.style.display='none';
  });
  var h='';
  cs.forEach(function(c){h+='<div class="tile"><div class="a"><span class="cn"></span>'+c.dataset.coin+'<em>+'+c.dataset.bonus+'</em></div><div class="pr">$'+c.dataset.price+'</div></div>';});
@@ -401,15 +424,9 @@ function renderWx(v,cs){
  document.getElementById('wxi').innerHTML=h;
  document.querySelector('#wxi .wsc').scrollTop=st;
 }
-function sddSync(){setTimeout(excl,0);document.querySelectorAll('#subArea select').forEach(function(sel){
+function sddSync(){link();document.querySelectorAll('#subArea select').forEach(function(sel){
  var box=sel.nextElementSibling;if(!box||!box.classList.contains('sdd'))return;
  var v=sel.value,t=box.querySelector('.sv');
- if(sel.classList.contains('disc')){
-  if(v){t.innerHTML=discHtml(v);t.className='sv';t.style.display='flex';t.style.flex='1';}else{t.textContent='请选择';t.className='sv ph';t.style.display='';}
-  box.querySelector('.cur').style.display='none';box.classList.toggle('has',!!v);
-  box.querySelector('.dd-list').innerHTML=[].slice.call(sel.options).filter(function(o){return o.value}).map(function(o){return '<div class="dd-it'+(o.value===v?' sel':'')+'" data-v="'+o.value+'">'+discHtml(o.value)+'</div>';}).join('');
-  return;
- }
  t.textContent=v?v.replace('$',''):'请选择';t.className='sv'+(v?'':' ph');
  box.querySelector('.cur').style.display=v&&v.charAt(0)==='$'?'inline':'none';
  box.classList.toggle('has',!!v);
@@ -422,7 +439,7 @@ function buildSub(){
  function mk(label,opts,disc,first){
   var lb=document.createElement('span');lb.className=first?'f':'f f2';if(first)lb.style.marginLeft='30px';lb.textContent=label;if(disc)lb.insertAdjacentHTML('beforeend',' <span class="qw"><span class="q">?</span><span class="qtip">首冲优惠仅首次充值为优惠价，第二次充值后恢复划线价</span></span>');area.appendChild(lb);
   var sel=document.createElement('select');if(disc)sel.className='disc';
-  sel.innerHTML='<option value="">请选择</option>'+opts.map(function(p){return disc?'<option value="'+p.join('|')+'">'+p.join('|')+'</option>':'<option>'+p+'</option>'}).join('');area.appendChild(sel);
+  sel.innerHTML='<option value="">请选择</option>'+opts.map(function(p){return '<option>'+p+'</option>'}).join('');area.appendChild(sel);
   var box=document.createElement('div');box.className='dd sdd'+(disc?' sdd-disc':'');
   box.innerHTML='<span class="dd-v"><span class="cur">$</span><span class="sv ph">请选择</span></span><span class="clr" title="清空">✕</span><span class="dd-ar">⌄</span><div class="dd-list"></div>';
   area.appendChild(box);
@@ -434,17 +451,10 @@ function buildSub(){
    document.querySelectorAll('.sdd.open').forEach(function(b){if(b!==box)b.classList.remove('open')});box.classList.toggle('open');};
  }
  CFG[MODE].subs.forEach(function(sv){
-  if(dc&&dc.after===sv[0]){mk(dc.label,dc.opts,true,true);mk(sv[0],sv[1],false,false);}
+  if(dc&&dc.after===sv[0]){mk(dc.label,discPrices(),true,true);mk(sv[0],sv[1],false,false);}
   else{mk(sv[0],sv[1],false,true);area.appendChild(document.createElement('span'));area.appendChild(document.createElement('span'));}
  });
  sddSync();
-}
-function excl(){
- var dc=CFG[MODE].disc,area=document.getElementById('subArea');if(!dc)return;
- var ds=area.querySelector('select.disc'),ws=null;
- area.querySelectorAll('select:not(.disc)').forEach(function(x,i){if(CFG[MODE].subs[i][0]===dc.after)ws=x;});
- if(!ds||!ws)return;
- ds.nextElementSibling.classList.toggle('dis',!!ws.value);ws.nextElementSibling.classList.toggle('dis',!!ds.value);
 }
 document.addEventListener('click',function(e){document.querySelectorAll('.sdd.open').forEach(function(b){if(!b.contains(e.target))b.classList.remove('open');});});
 var regCards=document.getElementById('regCards'),regAdd=document.getElementById('regAdd');
@@ -521,8 +531,11 @@ document.getElementById('submitBtn').onclick=function(){
  var name=nameIn.value.trim();
  if(!name){document.getElementById('nameErr').style.display='inline';document.getElementById('niBox').style.borderColor='#f23a4e';return;}
  var sel=document.querySelectorAll('#subArea select:not(.disc)'),kinds=CFG[MODE].subs.map(function(x){return x[0]}),sub=[];
- sel.forEach(function(x,i){if(x.value)sub.push(x.value.replace('$','')+'vip订阅'+kinds[i]);});
- var dv=discVal();if(dv){var dp=discParts(dv);sub.push(dp.np+'vip订阅'+CFG[MODE].disc.label+'(原价'+dp.op+', '+dp.off+'% OFF)');}
+  var dv=discVal(),se=document.getElementById('subErr');se.style.display='none';
+ if(dv&&!weeklySel().value){se.textContent='已选择周卡首冲优惠,请选择周卡';se.style.display='block';return;}
+ sel.forEach(function(x,i){if(!x.value)return;
+  if(dv&&CFG[MODE].disc&&kinds[i]===CFG[MODE].disc.after)sub.push(dv.slice(1)+'vip订阅'+CFG[MODE].disc.label+'(原价'+x.value.slice(1)+', '+offOf(dv,x.value)+'% OFF)');
+  else sub.push(x.value.replace('$','')+'vip订阅'+kinds[i]);});
  var ae=document.getElementById('areaErr');
  if(!document.querySelectorAll('#regCards .rc').length){ae.textContent='请添加常规区域档位';ae.style.display='block';return;}
  var ps=[].map.call(document.querySelectorAll('#regCards .rc'),function(c){return c.dataset.price});
