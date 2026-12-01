@@ -202,19 +202,30 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 .qtip{display:none;position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);background:#141a26;color:#fff;font-size:11px;font-weight:600;line-height:16px;padding:6px 10px;border-radius:5px;white-space:nowrap;z-index:20;text-align:left}
 .qtip:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#141a26}
 .qw:hover .qtip{display:block}
-.sdd-disc{width:250px}
-.ar-t.sb .f2{margin:0 6px 0 24px}
+.sdd-disc{width:200px}
+.ar-t.sb .f2{margin:0 6px 0 16px}
 .ar-t.sb .f{white-space:nowrap}
 .dsc{display:flex;align-items:center;flex:1;min-width:0}
 .dsc .np{color:#1f2329}
-.dsc .op{color:#a8abb2;text-decoration:line-through;margin-left:8px;font-size:10px}
-.dsc .off{margin-left:auto;background:#fef0f0;color:#f56c6c;border:1px solid #fde2e2;border-radius:3px;font-size:9px;line-height:14px;padding:0 4px;font-weight:600}
-.dd-it .dsc{margin-right:0}
-.dd-it.sel .dsc .np{color:#2b6ef2}
-.dd-it.sel .dsc .op{color:#a8abb2;font-weight:400}
-.dd-v .dsc .off{margin-right:6px}
-.pvi .pl .p s{display:block;text-align:right;font-size:15px;color:#9a8a6a;font-weight:600;margin-top:2px}
-.pvi .pl .ftag{position:absolute;right:14px;top:-11px;height:22px;line-height:22px;padding:0 10px;border-radius:11px 11px 11px 2px;background:linear-gradient(90deg,#ff7a45,#f5222d);color:#fff;font-size:13px;font-weight:700}
+.dsc .op{margin-left:auto;color:#909399;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#606266}
+.dsc .off{margin-left:8px;color:#a8abb2}
+.dd-it.sel .dsc .np{color:#2b6ef2;font-weight:700}
+.dd-it.sel .dsc .op,.dd-it.sel .dsc .off{color:#606266;font-weight:700}
+.dd-v .dsc{margin-right:6px}
+.dd-v .dsc .op,.dd-v .dsc .off{color:#606266}
+.sdd.dis{background:#f5f7fa;cursor:not-allowed;border-color:#e4e7ed}
+.sdd.dis .sv,.sdd.dis .dd-ar{color:#c0c4cc}
+.pvi .pl.fc{height:150px}
+.pvi .pl .lt,.pvi .pl .rt{display:none;position:absolute;top:0;height:26px;line-height:26px;font-size:14px;font-weight:700;padding:0 12px}
+.pvi .pl.fc .lt,.pvi .pl.fc .rt{display:block}
+.pvi .pl .lt{left:0;border-radius:13px 0 10px 0;background:linear-gradient(90deg,#b450f0,#e04fd2);color:#fff}
+.pvi .pl .rt{right:0;border-radius:0 13px 0 10px;background:#f6e6cb;color:#3b2a12}
+.pvi .pl .fl{display:none;position:absolute;left:16px;top:66px;font-size:14px;color:#f3cc78;font-weight:600}
+.pvi .pl.fc .fl{display:block}
+.pvi .pl.fc .n{top:34px}
+.pvi .pl.fc .d{top:88px}
+.pvi .pl.fc .p{top:48px;text-align:right}
+.pvi .pl .p s{display:block;font-size:15px;color:#9a8a6a;font-weight:600;margin-top:2px}
 .nm{display:flex;align-items:center;font-size:11px;margin-top:0}
 .nm .rq{color:#f23a4e;margin-right:3px}
 .nm .ni{width:322px;height:27px;border:1px solid #dcdfe6;border-radius:6px;margin-left:5px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#bfc4cc}
@@ -293,7 +304,7 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
   <div class="bl">Balance:<span class="cn"></span><b>0</b></div>
   <span class="cl">✕</span>
   <div class="psc" id="psc"><div class="pl sel"><div class="n">3-Day VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="p3"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
-  <div class="pl"><div class="n">Weekly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="pw"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
+  <div class="pl"><span class="lt">95% Of Users' Choice</span><span class="rt" id="fcTag"></span><div class="n">Weekly VIP</div><div class="fl" id="fcLine"></div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="pw"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
   <div class="pl"><div class="n">Monthly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="pm"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
   <div class="pl"><div class="n">Yearly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="py"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div><div id="tiles"></div></div>
  </div>
@@ -339,6 +350,8 @@ document.getElementById('m2x').onclick=function(){document.getElementById('mask2
 function discVal(){var d=document.querySelector('#subArea select.disc');return d?d.value:'';}
 function discParts(v){var a=v.split('|');return {np:a[0],op:a[1],off:a[2]};}
 function discHtml(v){var d=discParts(v);return '<span class="dsc"><span class="np">$ '+d.np+'</span><span class="op">$'+d.op+'</span><span class="off">'+d.off+'% OFF</span></span>';}
+var CD=299;function cdText(){return '0'+Math.floor(CD/60)+':'+('0'+CD%60).slice(-2);}
+setInterval(function(){CD=CD>0?CD-1:299;document.querySelectorAll('#pv .cd').forEach(function(e){e.textContent=cdText();});},1000);
 function subVals(){return [].map.call(document.querySelectorAll('#subArea select:not(.disc)'),function(x){return x.value});}
 function renderPv(){
  sddSync();
@@ -353,10 +366,10 @@ function renderPv(){
  var names=CFG.dj.subs.map(function(x){return x[0]}),cards=[['三日卡','p3'],['周卡','pw'],['月卡','pm'],['年卡','py']],k=0;
  cards.forEach(function(cd){
   var el=document.getElementById(cd[1]),p=el.parentNode,i=names.indexOf(cd[0]),val=i<0?'':v[i];
-  var old=p.querySelector('.ftag');if(old)old.remove();
-  if(cd[0]==='周卡'&&dv){var d=discParts(dv);el.innerHTML='$'+d.np+'<s>$'+d.op+'</s>';var tg=document.createElement('span');tg.className='ftag';tg.textContent='First Recharge '+d.off+'% OFF';p.appendChild(tg);val='x';}
+  p.classList.remove('fc');
+  if(cd[0]==='周卡'&&dv){var d=discParts(dv);el.innerHTML='$'+d.np+'<s>$'+d.op+'</s>';document.getElementById('fcTag').innerHTML=d.off+'% OFF | <span class="cd">'+cdText()+'</span>';document.getElementById('fcLine').textContent='$'+d.np+' First Week, Then $'+d.op+'/Week';val='x';}
   else if(val){el.textContent=val.charAt(0)==='$'?val:'$'+val;}
-  if(val){p.style.display='block';p.className='pl'+(k==0?' sel':'');k++;}else p.style.display='none';
+  if(val){p.style.display='block';p.className='pl'+(k==0?' sel':'')+(cd[0]==='周卡'&&dv?' fc':'');k++;}else p.style.display='none';
  });
  var h='';
  cs.forEach(function(c){h+='<div class="tile"><div class="a"><span class="cn"></span>'+c.dataset.coin+'<em>+'+c.dataset.bonus+'</em></div><div class="pr">$'+c.dataset.price+'</div></div>';});
@@ -383,7 +396,7 @@ function renderWx(v,cs){
  document.getElementById('wxi').innerHTML=h;
  document.querySelector('#wxi .wsc').scrollTop=st;
 }
-function sddSync(){document.querySelectorAll('#subArea select').forEach(function(sel){
+function sddSync(){setTimeout(excl,0);document.querySelectorAll('#subArea select').forEach(function(sel){
  var box=sel.nextElementSibling;if(!box||!box.classList.contains('sdd'))return;
  var v=sel.value,t=box.querySelector('.sv');
  if(sel.classList.contains('disc')){
@@ -402,13 +415,14 @@ function buildSub(){
  area.innerHTML='<span style="grid-column:1/-1"><b>订阅区域:</b></span>';
  var dc=CFG[MODE].disc;
  function mk(label,opts,disc){
-  var lb=document.createElement('span');lb.className=disc?'f f2':'f';if(!disc)lb.style.marginLeft='81px';lb.textContent=label;area.appendChild(lb);
+  var lb=document.createElement('span');lb.className=disc?'f f2':'f';if(!disc)lb.style.marginLeft='81px';lb.textContent=label;if(disc)lb.insertAdjacentHTML('beforeend',' <span class="qw"><span class="q">?</span><span class="qtip">首冲优惠仅首次充值为优惠价，第二次充值后恢复划线价</span></span>');area.appendChild(lb);
   var sel=document.createElement('select');if(disc)sel.className='disc';
   sel.innerHTML='<option value="">请选择</option>'+opts.map(function(p){return disc?'<option value="'+p.join('|')+'">'+p.join('|')+'</option>':'<option>'+p+'</option>'}).join('');area.appendChild(sel);
   var box=document.createElement('div');box.className='dd sdd'+(disc?' sdd-disc':'');
   box.innerHTML='<span class="dd-v"><span class="cur">$</span><span class="sv ph">请选择</span></span><span class="clr" title="清空">✕</span><span class="dd-ar">⌄</span><div class="dd-list"></div>';
   area.appendChild(box);
   box.onclick=function(e){
+   if(box.classList.contains('dis')){e.stopPropagation();return;}
    if(e.target.classList.contains('clr')){sel.value='';box.classList.remove('open');e.stopPropagation();renderPv();return;}
    var it=e.target.closest('.dd-it');
    if(it){sel.value=it.dataset.v;box.classList.remove('open');e.stopPropagation();renderPv();return;}
@@ -420,6 +434,13 @@ function buildSub(){
   else{area.appendChild(document.createElement('span'));area.appendChild(document.createElement('span'));}
  });
  sddSync();
+}
+function excl(){
+ var dc=CFG[MODE].disc,area=document.getElementById('subArea');if(!dc)return;
+ var ds=area.querySelector('select.disc'),ws=null;
+ area.querySelectorAll('select:not(.disc)').forEach(function(x,i){if(CFG[MODE].subs[i][0]===dc.after)ws=x;});
+ if(!ds||!ws)return;
+ ds.nextElementSibling.classList.toggle('dis',!!ws.value);ws.nextElementSibling.classList.toggle('dis',!!ds.value);
 }
 document.addEventListener('click',function(e){document.querySelectorAll('.sdd.open').forEach(function(b){if(!b.contains(e.target))b.classList.remove('open');});});
 var regCards=document.getElementById('regCards'),regAdd=document.getElementById('regAdd');
