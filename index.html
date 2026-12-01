@@ -5,13 +5,13 @@
 <title>充值模版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:12px;color:#1f2329;background:#fff;height:100vh;overflow:hidden}
+body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-size:12px;color:#1f2329;background:#fff;height:100vh;overflow:hidden}
 .header{height:38px;background:#0d1f4f;color:#fff;display:flex;align-items:center;position:fixed;top:0;left:0;right:0;z-index:5}
 .logo{width:163px;display:flex;align-items:center;padding-left:26px;font-size:12.5px;font-weight:600}
 .logo i{width:26px;height:26px;background:#e8412c;border-radius:6px;margin-right:9px;display:inline-block;border:3px solid #fff}
 .menu-ico{margin-left:12px;width:14px;height:12px;border-top:2px solid #fff;border-bottom:2px solid #fff;position:relative}
 .menu-ico:after{content:"";position:absolute;left:0;right:3px;top:3px;border-top:2px solid #fff}
-.crumb{margin-left:22px;color:#b9c2d8;font-size:11px}
+.crumb{margin-left:22px;color:#b9c2d8;font-size:11px;white-space:nowrap}
 .crumb b{color:#fff;font-weight:400}
 .hr{margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:18px}
 .search{width:128px;height:28px;border:1px solid #3a4a78;border-radius:6px;color:#b9c2d8;display:flex;align-items:center;padding:0 10px;justify-content:space-between}
@@ -29,7 +29,7 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 .mi.open .ar{transform:rotate(-135deg) scale(.8);top:17px}
 .sub{height:39.3px;display:flex;align-items:center;padding-left:32px;font-size:11px;color:#8e949c;margin:0 0 0 0}
 .sub.act{background:#4d86f3;color:#fff;margin:0 0 0 6px;padding-left:26px;border-radius:5px}
-.main{position:absolute;top:38px;left:163px;right:0;bottom:0;padding:0 16px;overflow:hidden}
+.main{position:absolute;top:38px;left:163px;right:0;bottom:0;padding:0 16px;overflow-x:hidden;overflow-y:auto}
 .tabs{margin-top:24px;display:inline-flex;border:1px solid #2b6ef2;border-radius:3px;height:27px;margin-left:0}
 .tabs span{cursor:pointer;padding:0 12px;line-height:25px;font-size:10px;color:#2b6ef2;background:#fff}
 .tabs span.on{background:#2b6ef2;color:#fff;font-weight:600}
@@ -39,12 +39,12 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 .btns{position:absolute;right:16px;top:106px;display:flex;gap:8px}
 .btn{height:26px;padding:0 13px;border-radius:4px;color:#fff;font-size:11px;line-height:26px;font-weight:600}
 .b-red{background:#f23a4e}.b-grn{background:#13c25c}
-.tbl{position:absolute;top:148px;left:16px;right:16px}
+.tbl{position:absolute;top:148px;left:16px;right:16px;padding-bottom:20px}
 .tr{display:flex;height:54.9px;border-bottom:1px solid #eef0f3;align-items:center}
 .tr.th{height:48px;background:#f7f8fa;border:0;font-weight:600;font-size:9.5px;margin-top:0}
 .td{padding-left:8px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}
-.tr .td{flex:none}.tr .td.c5{flex:1}
-.c1{width:304px}.c2{width:303px;padding-right:12px}.c3{width:303px}.c4{width:303px}.c5{flex:1;display:flex;gap:8px}
+.tr .td{min-width:0}
+.c1{flex:1 1 0}.c2{flex:1 1 0;padding-right:12px}.c3{flex:.8 1 0}.c4{flex:.8 1 0}.c5{flex:none;width:140px;display:flex;gap:8px}
 .tr:not(.th):hover{background:#f5f7fa}
 .c2{overflow:visible!important;position:relative;text-overflow:clip!important}
 .c2 .tx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -55,12 +55,12 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 .c5 i{font-style:normal;color:#fff;height:23px;line-height:23px;width:46px;text-align:center;border-radius:4px;font-size:10px;font-weight:600}
 .y{background:#f9b200}.u{background:#1f6bf0}
 .mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
-.modal{position:absolute;left:157px;top:132px;width:1254px;background:#fff;border-radius:6px;min-height:294px}
+.modal{position:absolute;left:50%;transform:translateX(-50%);top:clamp(16px,12%,132px);width:min(1254px,calc(100% - 40px));min-width:900px;max-height:calc(100% - 32px);overflow-y:auto;background:#fff;border-radius:6px;min-height:294px}
 .mh{height:45px;border-bottom:1px solid #e8eaef;display:flex;align-items:center;padding:0 20px;font-size:12px;position:relative}
 .q{display:inline-block;width:10px;height:10px;border-radius:50%;background:#333;color:#fff;font-size:8px;line-height:10px;text-align:center;margin-left:4px;font-weight:700}
 .mh .x{position:absolute;right:19px;top:12px;color:#8a8f99;font-size:16px;cursor:pointer}
 .mb{display:flex;min-height:248px;position:relative}
-.ml{width:626px;padding:17px 20px 20px}
+.ml{flex:none;width:626px;padding:17px 20px 20px}
 .mr{flex:1;border-left:1px dashed #cfd3da;margin:17px 0 44px;padding:0 16px;position:relative}
 .ar-t{font-size:11px;color:#1f2329;line-height:18px;margin-top:0}
 .ar-t.dim{color:#8a8f99}
@@ -76,7 +76,7 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 .ar-t.sb .f{margin:0 6px 0 0}
 .ar-t.sb select{width:100px;height:26px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;font-size:11px;padding:0 6px;margin-right:0;color:#1f2329}
 .mask2{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
-.m2{position:absolute;left:549px;top:132px;width:470px;background:#fff;border-radius:8px;height:217px}
+.m2{position:absolute;left:50%;transform:translateX(-50%);top:clamp(16px,12%,132px);width:470px;background:#fff;border-radius:8px;height:217px}
 .m2 h4{font-size:14px;font-weight:600;padding:19px 20px 0;height:56px}
 .m2 .x{position:absolute;right:19px;top:16px;color:#8a8f99;font-size:14px;cursor:pointer}
 .m2 .row{display:flex;align-items:center;height:26px;position:absolute;left:0;right:20px}
@@ -331,6 +331,8 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 </div>
 
 <script>
+function fitScreen(){var W=window.innerWidth,H=window.innerHeight,z=Math.min(1.227,Math.max(1,W/1278));document.body.style.zoom=z;document.body.style.height=(H/z)+'px';}
+fitScreen();window.addEventListener('resize',fitScreen);
 var CFG={
  dj:{amts:['19.99','29.99','39.99','49.99','59.99','99.99','199.99'],subs:[/* 三日卡暂时隐藏: ['三日卡',['9.99','11.99','12.99','16.99','19.99']], */['周卡',['$24.99','$32.99','$39.99']],['月卡',['$39.99','$49.99','$59.99','$69.99','$79.99','$99.99']],['年卡',['$199.99','$299.99','$399.99']]],bonus:'bonus',store:'dj_h5_tpl',
   disc:{after:'周卡',label:'周卡首冲优惠',opts:[['9.99','24.99',60],['13.99','19.99',30],['13.99','21.99',36],['13.99','32.99',58],['14.99','24.99',40],['15.99','39.99',60],['19.99','32.99',39],['23.99','39.99',40]]}},
