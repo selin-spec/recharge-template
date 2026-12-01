@@ -279,7 +279,8 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
   <div class="ep">This episode: <b>63</b></div>
   <div class="bl">Balance:<span class="cn"></span><b>0</b></div>
   <span class="cl">✕</span>
-  <div class="psc" id="psc"><div class="pl sel"><div class="n">Weekly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="pw"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
+  <div class="psc" id="psc"><div class="pl sel"><div class="n">3-Day VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="p3"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
+  <div class="pl"><div class="n">Weekly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="pw"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
   <div class="pl"><div class="n">Monthly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="pm"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div>
   <div class="pl"><div class="n">Yearly VIP</div><div class="d">Cancel anytime · Auto Renew</div><div class="p" id="py"></div><div class="f" style="left:18px"><i>▶</i>Watch All For Free</div><div class="f" style="left:238px"><i class="ad">AD</i>Ad-Free</div></div><div id="tiles"></div></div>
  </div>
@@ -304,7 +305,7 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 
 <script>
 var CFG={
- dj:{amts:['19.99','29.99','39.99','49.99','59.99','99.99','199.99'],subs:[['周卡',['$9.99','$24.99','$32.99','$39.99']],['月卡',['$69.99','$79.99','$99.99']],['年卡',['$199.99','$299.99','$399.99']]],bonus:'bonus',store:'dj_h5_tpl'},
+ dj:{amts:['19.99','29.99','39.99','49.99','59.99','99.99','199.99'],subs:[['三日卡',['9.99','11.99','12.99','16.99','19.99']],['周卡',['$9.99','$24.99','$32.99','$39.99']],['月卡',['$69.99','$79.99','$99.99']],['年卡',['$199.99','$299.99','$399.99']]],bonus:'bonus',store:'dj_h5_tpl'},
  wx:{amts:['1.99','4.99','7.99','9.99','19.99','24.99','25.99','29.99','39.99','49.99','59.99','79.99','99.99'],subs:[['日卡',['$9.99','$14.99']],['周卡',['$19.99','$29.99','$39.99']],['月卡',['$49.99','$59.99']]],bonus:'书券',store:'wx_h5_tpl'}
 };
 var MODE='dj';
@@ -331,10 +332,10 @@ function renderPv(){
  if(!v.some(Boolean)&&!cs.length)return;
  if(MODE==='wx'){renderWx(v,cs);pv2.style.display='block';return;}
  pv.style.display='block';
- var ids=['pw','pm','py'],pls=document.querySelectorAll('#pv .pl'),k=0;
- for(var i=0;i<3;i++){
+ var ids=['p3','pw','pm','py'],pls=document.querySelectorAll('#pv .pl'),k=0;
+ for(var i=0;i<4;i++){
   var p=pls[i];
-  if(v[i]){p.style.display='block';p.className='pl'+(k==0?' sel':'');document.getElementById(ids[i]).textContent=v[i];k++;}
+  if(v[i]){p.style.display='block';p.className='pl'+(k==0?' sel':'');document.getElementById(ids[i]).textContent=v[i].charAt(0)==='$'?v[i]:'$'+v[i];k++;}
   else p.style.display='none';
  }
  var h='';
@@ -365,9 +366,9 @@ function renderWx(v,cs){
 function sddSync(){document.querySelectorAll('#subArea select').forEach(function(sel){
  var box=sel.nextElementSibling;if(!box||!box.classList.contains('sdd'))return;
  var v=sel.value,t=box.querySelector('.sv');t.textContent=v?v.replace('$',''):'请选择';t.className='sv'+(v?'':' ph');
- box.querySelector('.cur').style.display=v?'inline':'none';
+ box.querySelector('.cur').style.display=v&&v.charAt(0)==='$'?'inline':'none';
  box.classList.toggle('has',!!v);
- box.querySelector('.dd-list').innerHTML=[].slice.call(sel.options).filter(function(o){return o.value}).map(function(o){return '<div class="dd-it'+(o.value===v?' sel':'')+'" data-v="'+o.value+'"><span>$ '+o.value.replace('$','')+'</span><span></span></div>';}).join('');
+ box.querySelector('.dd-list').innerHTML=[].slice.call(sel.options).filter(function(o){return o.value}).map(function(o){return '<div class="dd-it'+(o.value===v?' sel':'')+'" data-v="'+o.value+'"><span>'+(o.value.charAt(0)==='$'?'$ '+o.value.slice(1):o.value)+'</span><span></span></div>';}).join('');
 });}
 function buildSub(){
  var area=document.getElementById('subArea');
