@@ -445,7 +445,7 @@ function buildSub(){
   area.appendChild(box);
   box.onclick=function(e){
    if(box.classList.contains('dis')){e.stopPropagation();return;}
-   if(e.target.classList.contains('clr')){sel.value='';box.classList.remove('open');e.stopPropagation();renderPv();return;}
+   if(e.target.classList.contains('clr')){sel.value='';if(sel.classList.contains('disc')){var w=weeklySel();if(w)w.value='';}box.classList.remove('open');e.stopPropagation();renderPv();return;}
    var it=e.target.closest('.dd-it');
    if(it){sel.value=it.dataset.v;box.classList.remove('open');e.stopPropagation();renderPv();return;}
    document.querySelectorAll('.sdd.open').forEach(function(b){if(b!==box)b.classList.remove('open')});box.classList.toggle('open');};
