@@ -204,7 +204,7 @@ body{zoom:1.227;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,s
 .qw:hover .qtip{display:block}
 .sdd-disc{width:200px}
 .ar-t.sb .f2{margin:0 6px 0 16px}
-.ar-t.sb .f{white-space:nowrap}
+.ar-t.sb .f{white-space:nowrap;text-align:right}
 .dsc{display:flex;align-items:center;flex:1;min-width:0}
 .dsc .np{color:#1f2329}
 .dsc .op{margin-left:auto;color:#909399;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#c0c4cc}
@@ -415,8 +415,8 @@ function buildSub(){
  var area=document.getElementById('subArea');
  area.innerHTML='<span style="grid-column:1/-1"><b>订阅区域:</b></span>';
  var dc=CFG[MODE].disc;
- function mk(label,opts,disc){
-  var lb=document.createElement('span');lb.className=disc?'f f2':'f';if(!disc)lb.style.marginLeft='81px';lb.textContent=label;if(disc)lb.insertAdjacentHTML('beforeend',' <span class="qw"><span class="q">?</span><span class="qtip">首冲优惠仅首次充值为优惠价，第二次充值后恢复划线价</span></span>');area.appendChild(lb);
+ function mk(label,opts,disc,first){
+  var lb=document.createElement('span');lb.className=first?'f':'f f2';if(first)lb.style.marginLeft='81px';lb.textContent=label;if(disc)lb.insertAdjacentHTML('beforeend',' <span class="qw"><span class="q">?</span><span class="qtip">首冲优惠仅首次充值为优惠价，第二次充值后恢复划线价</span></span>');area.appendChild(lb);
   var sel=document.createElement('select');if(disc)sel.className='disc';
   sel.innerHTML='<option value="">请选择</option>'+opts.map(function(p){return disc?'<option value="'+p.join('|')+'">'+p.join('|')+'</option>':'<option>'+p+'</option>'}).join('');area.appendChild(sel);
   var box=document.createElement('div');box.className='dd sdd'+(disc?' sdd-disc':'');
@@ -430,9 +430,8 @@ function buildSub(){
    document.querySelectorAll('.sdd.open').forEach(function(b){if(b!==box)b.classList.remove('open')});box.classList.toggle('open');};
  }
  CFG[MODE].subs.forEach(function(sv){
-  mk(sv[0],sv[1],false);
-  if(dc&&dc.after===sv[0])mk(dc.label,dc.opts,true);
-  else{area.appendChild(document.createElement('span'));area.appendChild(document.createElement('span'));}
+  if(dc&&dc.after===sv[0]){mk(dc.label,dc.opts,true,true);mk(sv[0],sv[1],false,false);}
+  else{mk(sv[0],sv[1],false,true);area.appendChild(document.createElement('span'));area.appendChild(document.createElement('span'));}
  });
  sddSync();
 }
