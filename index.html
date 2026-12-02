@@ -339,7 +339,8 @@ fitScreen();window.addEventListener('resize',fitScreen);
 var CFG={
  dj:{amts:['19.99','29.99','39.99','49.99','59.99','99.99','199.99'],subs:[/* 三日卡暂时隐藏: ['三日卡',['9.99','11.99','12.99','16.99','19.99']], */['周卡',['$19.99','$21.99','$24.99','$32.99','$39.99']],['月卡',['$39.99','$49.99','$59.99','$69.99','$79.99','$99.99']],['年卡',['$199.99','$299.99','$399.99']]],bonus:'bonus',store:'dj_h5_tpl',
   disc:{after:'周卡',label:'周卡首冲优惠',opts:[['9.99','24.99',60],['13.99','19.99',30],['13.99','21.99',36],['13.99','32.99',58],['14.99','24.99',40],['15.99','39.99',60],['19.99','32.99',39],['23.99','39.99',40]]}},
- wx:{amts:['1.99','4.99','7.99','9.99','19.99','24.99','25.99','29.99','39.99','49.99','59.99','79.99','99.99'],subs:[['日卡',['$9.99','$14.99']],['周卡',['$19.99','$29.99','$39.99']],['月卡',['$49.99','$59.99']]],bonus:'书券',store:'wx_h5_tpl'}
+ wx:{amts:['1.99','4.99','7.99','9.99','19.99','24.99','25.99','29.99','39.99','49.99','59.99','79.99','99.99'],subs:[['日卡',['$9.99','$14.99']],['周卡',['$19.99','$29.99','$39.99']],['月卡',['$49.99','$59.99']]],bonus:'书券',store:'wx_h5_tpl',
+  disc:{after:'周卡',label:'周卡首冲优惠',opts:[['9.99','19.99',50],['27.99','39.99',30]]}}
 };
 var MODE='dj';
 var mask=document.getElementById('mask');
@@ -414,7 +415,9 @@ function renderWx(v,cs){
   '<div class="bal">Balance :<b>0</b>Coins<i>|</i><b>0</b>Bonus</div>';
  var first=null,k=0;
  if(v[0]){h+='<div class="wp'+(k==0?' sel':'')+'"><span class="rb">Hot</span><span class="gf">🎁</span><div class="nm2">1-Day Pass</div><div class="ds">All books unlocked for 1 day</div><div class="pp">'+v[0]+'</div></div>';first=first||'1 day';k++;}
- if(v[1]){var per=(parseFloat(v[1].replace('$',''))/7).toFixed(2);h+='<div class="wp wk'+(k==0?' sel':'')+'"><span class="rb">1.9K Bought</span><span class="gf">🎁</span><div class="nm2">Weekly</div><div class="ds">All books unlocked for 7 days</div><div class="pp">$'+per+'<small>/Day</small></div><div class="tot">'+v[1]+'</div></div>';first=first||'7 days';k++;}
+ var dv=discVal();
+ if(v[1]&&dv){var off=offOf(dv,v[1]);h+='<div class="wp wk'+(k==0?' sel':'')+'"><span class="rb">'+off+'% OFF First Week</span><span class="gf">🎁</span><div class="nm2">Weekly</div><div class="ds">'+dv+' first week, then '+v[1]+'/week</div><div class="pp">'+dv+'</div><div class="tot"><s>'+v[1]+'</s></div></div>';first=first||'7 days';k++;}
+ else if(v[1]){var per=(parseFloat(v[1].replace('$',''))/7).toFixed(2);h+='<div class="wp wk'+(k==0?' sel':'')+'"><span class="rb">1.9K Bought</span><span class="gf">🎁</span><div class="nm2">Weekly</div><div class="ds">All books unlocked for 7 days</div><div class="pp">$'+per+'<small>/Day</small></div><div class="tot">'+v[1]+'</div></div>';first=first||'7 days';k++;}
  if(v[2]){var pm=(parseFloat(v[2].replace('$',''))/30).toFixed(2);h+='<div class="wp wk'+(k==0?' sel':'')+'"><span class="rb">Best Value</span><span class="gf">🎁</span><div class="nm2">Monthly</div><div class="ds">All books unlocked for 30 days</div><div class="pp">$'+pm+'<small>/Day</small></div><div class="tot">'+v[2]+'</div></div>';first=first||'30 days';k++;}
  if(cs.length){h+='<div class="ch"><b>Coins</b><span>More ›</span></div><div class="wt">';
   cs.forEach(function(c){var bn=+c.dataset.bonus,pct=Math.ceil(bn/c.dataset.coin*100);
