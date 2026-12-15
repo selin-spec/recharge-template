@@ -44,7 +44,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .tr.th{height:48px;background:#f7f8fa;border:0;font-weight:600;font-size:9.5px;margin-top:0}
 .td{padding-left:8px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}
 .tr .td{min-width:0}
-.c1{flex:1.1 1 0}.c2{flex:1.3 1 0;padding-right:12px}.c3{flex:none;width:70px}.c4{flex:none;width:122px}.c5{flex:none;width:232px;display:flex;gap:8px}
+.c1{flex:1.2 1 0}.c2{flex:1.6 1 0;padding-right:12px}.c3{flex:none;width:90px}.c4{flex:none;width:140px}.c5{flex:none;width:190px;display:flex;gap:8px}
 .cn{flex:none;width:64px}.cn.w{width:76px}
 .tr:not(.th):hover{background:#f5f7fa}
 .c2{overflow:visible!important;position:relative;text-overflow:clip!important}
@@ -246,6 +246,37 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .pvi .pl.fc .d{top:88px}
 .pvi .pl.fc .p{top:48px;text-align:right}
 .pvi .pl .p s{display:block;font-size:15px;color:#9a8a6a;font-weight:600;margin-top:2px}
+
+/* ===== 投放数据看板 ===== */
+.sub{cursor:pointer}
+#dashView{display:none;padding-top:16px;padding-bottom:20px}
+.dcard{border:1px solid #e8eaef;border-radius:8px;background:#fff}
+.dtabs{display:flex;gap:26px;padding:0 14px;border-bottom:1px solid #eef0f3;height:38px;align-items:stretch}
+.dtabs span{display:flex;align-items:center;font-size:11px;font-weight:600;color:#1f2329;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dtabs span.on{color:#2b6ef2;border-bottom-color:#2b6ef2}
+.dtabs span.on:before{content:"";width:9px;height:8px;border:1.3px solid #2b6ef2;border-radius:2px;margin-right:6px}
+.dfil{padding:10px 14px 12px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.flab{font-size:9.5px;color:#606266;margin-right:2px}
+.fbox{display:flex;align-items:center;height:27px;border:1px solid #e4e7ed;border-radius:6px;background:#fff;font-size:10px;position:relative}
+.fbox .fl{color:#606266;font-size:9px;padding:0 8px;border-right:1px solid #eef0f3;line-height:13px;white-space:nowrap}
+.fbox input{border:0;outline:0;background:transparent;font-size:10px;color:#1f2329;padding:0 8px;height:25px;font-family:inherit}
+.fbox input::placeholder{color:#bfc4cc}
+.fbox.dd{padding:0;cursor:pointer}
+.fbox.dd .fv{flex:1;padding:0 8px;color:#1f2329;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbox.dd .fv.ph{color:#bfc4cc}
+.fbox.dd .dd-ar{padding-right:8px}
+.fbox.dd .dd-list{top:30px;left:-1px;right:-1px}
+.fbox .dd-grp{padding:6px 12px 2px;font-size:9.5px;color:#a8abb2}
+.qk{font-size:9.5px;color:#606266;padding:3px 7px;border-radius:4px;cursor:pointer}
+.qk.on{background:#eaf1fe;color:#2b6ef2}
+.dbtns{margin-left:auto;display:flex;gap:8px}
+.dbtn{height:26px;line-height:24px;padding:0 13px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #dcdfe6;background:#fff;color:#1f2329}
+.dbtn.pri{background:#2b6ef2;border-color:#2b6ef2;color:#fff}
+.dtbl{margin-top:14px;border:1px solid #eef0f3;border-radius:6px;overflow:hidden}
+.dtbl .td{flex:1 1 0}.dtbl .td.dn{flex:2.4 1 0}.dtbl .td.dop{flex:none;width:96px}
+.dtbl .tr:last-child{border-bottom:0}
+.dempty{padding:40px 0;text-align:center;color:#8a8f99;font-size:10.5px}
+.dsum{font-size:9.5px;color:#8a8f99;margin-top:8px}
 .nm{display:flex;align-items:center;font-size:11px;margin-top:0}
 .nm .rq{color:#f23a4e;margin-right:3px}
 .nm .ni{width:322px;height:27px;border:1px solid #dcdfe6;border-radius:6px;margin-left:5px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#bfc4cc}
@@ -272,7 +303,8 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 <div class="side">
   <div class="mi"><span class="ic"></span>自助投放<span class="ar"></span></div>
   <div class="mi"><span class="ic"></span>排名统计</div>
-  <div class="mi"><span class="ic"></span>统计报表<span class="ar"></span></div>
+  <div class="mi open"><span class="ic"></span>统计报表<span class="ar"></span></div>
+  <div class="sub" data-view="dash">投放数据看板</div>
   <div class="mi"><span class="ic"></span>投放提成</div>
   <div class="mi"><span class="ic"></span>结算统计<span class="ar"></span></div>
   <div class="mi open"><span class="ic"></span>投放配置<span class="ar"></span></div>
@@ -280,7 +312,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
   <div class="sub">短剧列表</div>
   <div class="sub">落地页</div>
   <div class="sub">投放链接</div>
-  <div class="sub act">充值模版</div>
+  <div class="sub act" data-view="tpl">充值模版</div>
   <div class="sub">客户名单</div>
   <div class="sub">组像素管理</div>
   <div class="sub">价值规则集</div>
@@ -294,6 +326,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 </div>
 
 <div class="main">
+<div id="tplView">
   <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span><span class="iap" id="iapTab">小程序IAP <em id="iapPkg" style="font-style:normal">HitDrama</em> ⌄<div class="dd iapdd" id="iapDD"><div class="dd-list" id="iapList"></div></div></span></div>
   <div class="form">
     <label>模版名称</label>
@@ -304,6 +337,27 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
   <div class="btns"><div class="btn b-red">○ 查询</div><div class="btn b-grn" id="addBtn" style="cursor:pointer">＋ 新增</div></div>
 
   <div class="tbl" id="tbl"></div>
+</div>
+<div id="dashView">
+ <div class="dcard">
+  <div class="dtabs" id="dtabs"><span>本地连接报表</span><span>广告组报表</span><span>FB广告提醒</span><span class="on">充值模版数据</span></div>
+  <div id="dashFil">
+  <div class="dfil">
+   <div class="fbox dd" id="fCat" style="width:200px"><span class="fl">分类</span><span class="fv" id="fCatV">Kalos包</span><span class="dd-ar">⌄</span><div class="dd-list" id="fCatL"></div></div>
+   <span class="flab" style="margin-left:6px">成效时间</span>
+   <div class="fbox" style="padding-left:4px"><input type="date" id="fFrom" style="width:112px"><span style="color:#a8abb2">至</span><input type="date" id="fTo" style="width:112px"></div>
+   <span class="qk on" data-q="0">今天</span><span class="qk" data-q="1">昨天</span><span class="qk" data-q="7">近7天</span>
+   <div class="fbox" style="width:200px"><span class="fl">模版名称</span><input id="fName" placeholder="输入模版名称" style="flex:1;min-width:0"></div>
+   <div class="fbox dd" id="fWho" style="width:160px"><span class="fl">创建人</span><span class="fv" id="fWhoV">全部</span><span class="dd-ar">⌄</span><div class="dd-list" id="fWhoL"></div></div>
+   <div class="dbtns"><span class="dbtn" id="fReset">↻ 重置</span><span class="dbtn pri" id="fQuery">查询</span></div>
+  </div>
+  </div>
+ </div>
+ <div id="dashBody">
+  <div class="dtbl" id="dtbl"></div>
+  <div class="dsum" id="dsum"></div>
+ </div>
+</div>
 </div>
 
 <div class="mask" id="mask">
@@ -523,37 +577,36 @@ var rows=[
 ["lyr-高冲模板-9.99起-24.99周卡-副本2-副本2-副本0","24.99vip订阅周卡","9.99($) 700coin 赠 0bonus 赠送比例 0%；19.99($) ...","developer","2026-08-17 02:35:49"],
 ["lyr-高冲模板-9.99起-24.99周卡-副本2-副本2","24.99vip订阅周卡","9.99($) 700coin 赠 0bonus 赠送比例 0%；19.99($) ...","张云蕾","2026-07-24 18:45:37"]
 ];
-var hd='<div class="tr th"><div class="td c1">模板名称</div><div class="td cn">模板类型</div><div class="td c2">档位</div><div class="td cn w">绑定link数量</div><div class="td cn">充值人数</div><div class="td cn">总订单数</div><div class="td cn w">总充值金额</div><div class="td cn">ARPPU</div><div class="td cn w">订阅金额占比</div><div class="td c3">创建人</div><div class="td c4">创建时间</div><div class="td c5" style="display:block;padding-left:8px">操作</div></div>';
+var hd='<div class="tr th"><div class="td c1">模板名称</div><div class="td c2">档位</div><div class="td c3">创建人</div><div class="td c4">创建时间</div><div class="td c5" style="display:block;padding-left:8px">操作</div></div>';
 var FULL={"模版1":["119.99($) 8400coin 赠 1000bonus 赠送比例 12%","99.99($) 7000coin 赠 500bonus 赠送比例 8%","79.99($) 5600coin 赠 200bonus 赠送比例 4%","59.99($) 4200coin 赠 100bonus 赠送比例 3%","49.99($) 3500coin 赠 50bonus 赠送比例 2%","0.99($) 70coin 赠 1bonus 赠送比例 2%"]};
 var MYS={dj:JSON.parse(localStorage.getItem('dj_h5_tpl')||'[]'),wx:JSON.parse(localStorage.getItem('wx_h5_tpl')||'[]')};
 var STATS={};
 function seed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return function(){h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
 var KIND={'日卡':'day','三日卡':'3day','周卡':'week','月卡':'month','年卡':'year'};
-function tiersOf(sub,items){
- var t=[];
+function tiersOf(sub,items,pfx){
+ var t=[],P=pfx||MODEKEY();
  (sub||'').split('、').forEach(function(x){var m=x.match(/^([\d.]+)vip订阅(\S*?卡)(首冲优惠|\(首周\d折\))?/);if(!m)return;
-  t.push({id:(MODEKEY())+'.subscribeby'+(KIND[m[2]]||'week')+(m[3]?'.first':'')+'.'+m[1].replace('.',''),type:'订阅充值',price:m[1]});});
- items.forEach(function(x){var m=x.match(/^([\d.]+)\(\$\)\s*(\d+)coin/);if(!m)return;t.push({id:MODEKEY()+'.'+m[2],type:'单次充值',price:m[1]});});
+  t.push({id:P+'.subscribeby'+(KIND[m[2]]||'week')+(m[3]?'.first':'')+'.'+m[1].replace('.',''),type:'订阅充值',price:m[1]});});
+ items.forEach(function(x){var m=x.match(/^([\d.]+)\(\$\)\s*(\d+)coin/);if(!m)return;t.push({id:P+'.'+m[2],type:'单次充值',price:m[1]});});
  return t;}
 function MODEKEY(){return BUILD_MODE==='wx'?'novelh5':BUILD_MODE==='iap'?IAP_PKG.toLowerCase():'dramah5';}
 var BUILD_MODE=null;
-function statsOf(key,sub,items,empty){
- var tiers=tiersOf(sub,items),r=seed(key),tot={ppl:0,ord:0,amt:0,subAmt:0};
+function statsOf(key,sub,items,empty,pfx,days){
+ var tiers=tiersOf(sub,items,pfx),r=seed(key),F=days||0,tot={ppl:0,ord:0,amt:0,subAmt:0};
  tiers.forEach(function(t){
   if(empty){t.ppl=0;t.ord=0;}
-  else{t.ppl=2+Math.floor(r()*70);t.ord=t.type==='订阅充值'?t.ppl+Math.floor(r()*t.ppl*0.15):Math.round(t.ppl*(1+r()*0.8));}
+  else{t.ppl=F?Math.max(F>1?2:0,Math.round((r()*10)*F)):2+Math.floor(r()*70);t.ord=t.type==='订阅充值'?t.ppl+Math.floor(r()*t.ppl*0.15):Math.round(t.ppl*(1+r()*0.8));}
   var a=t.ord*parseFloat(t.price);tot.ord+=t.ord;tot.amt+=a;if(t.type==='订阅充值')tot.subAmt+=a;tot.ppl+=t.ppl;});
  var hasS=tiers.some(function(t){return t.type==='订阅充值'}),hasR=tiers.some(function(t){return t.type==='单次充值'});
  var ppl=empty?0:Math.max(Math.round(tot.ppl*0.9),Math.max.apply(null,tiers.map(function(t){return t.ppl}).concat([0])));
  return {tiers:tiers,type:hasS&&hasR?'混合':hasS?'纯订阅':'纯内购',links:empty?0:Math.floor(r()*18)+1,ppl:ppl,ord:tot.ord,amt:tot.amt,
   arppu:ppl?tot.amt/ppl:0,subRatio:tot.amt?tot.subAmt/tot.amt:0};}
 function rowHtml(name,sub,items,who,time,edit,key,empty,disp,iap){
- var st=statsOf(key,sub,items,empty);if(iap&&iap.type)st.type=iap.type;STATS[key]={name:name,st:st,sub:sub,items:items,disp:disp};
+ var st=statsOf(key,sub,items,true);if(iap&&iap.type)st.type=iap.type;STATS[key]={name:name,st:st,sub:sub,items:items,disp:disp};
  var tip=iap?'订阅模板：'+iap.subName:'订阅模版: '+(sub||'无')+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):' 无');
  var tx=iap?'订阅模板：'+iap.subName:'订阅模版: '+(sub||'无')+'<br>常规区域: '+(disp||items.join('；')||'无');
- return '<div class="tr"><div class="td c1">'+name+'</div><div class="td cn">'+st.type+'</div><div class="td c2"><span class="tx">'+tx+'</span><div class="tip">'+tip+'</div></div>'+
-  '<div class="td cn w">'+st.links+'</div><div class="td cn">'+st.ppl+'</div><div class="td cn">'+st.ord+'</div><div class="td cn w">'+st.amt.toFixed(2)+'</div><div class="td cn">'+st.arppu.toFixed(2)+'</div><div class="td cn w">'+(st.subRatio*100).toFixed(1)+'%</div>'+
-  '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px">'+(iap?'':'<i class="v" data-k="'+key+'">查看</i><i class="y">复制</i>')+(edit&&!iap?'<i class="u">编辑</i>':'')+'<i class="g" data-k="'+key+'">充值详情</i></div></div>';
+ return '<div class="tr"><div class="td c1">'+name+'</div><div class="td c2"><span class="tx">'+tx+'</span><div class="tip">'+tip+'</div></div>'+
+  '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px">'+(iap?'<span style="color:#a8abb2">-</span>':'<i class="v" data-k="'+key+'">查看</i><i class="y">复制</i>')+(edit&&!iap?'<i class="u">编辑</i>':'')+'</div></div>';
 }
 function showDetail(key){
  var d=STATS[key];if(!d)return;var st=d.st;
@@ -649,6 +702,67 @@ tabs.forEach(function(t){t.onclick=function(e){tabs.forEach(function(x){x.classL
  else iapDD.classList.remove('open');};});
 iapDD.onclick=function(e){var it=e.target.closest('.dd-it');if(!it)return;IAP_PKG=it.dataset.v;document.getElementById('iapPkg').textContent=IAP_PKG;iapDD.classList.remove('open');document.getElementById('tbl').innerHTML=build('iap');e.stopPropagation();};
 document.addEventListener('click',function(e){if(!iapDD.contains(e.target))iapDD.classList.remove('open');});
+
+/* ===== 投放数据看板 ===== */
+var CATS=[['kalos','Kalos包'],['app','网文APP'],['wx','网文H5'],['dj','短剧H5'],['iap:HitDrama','HitDrama'],['iap:DramaCatch','DramaCatch'],['iap:ReelLuxe','ReelLuxe']];
+var DF={cat:'kalos',from:'',to:'',name:'',who:''};
+function catName(c){var x=CATS.filter(function(k){return k[0]===c})[0];return c.indexOf('iap:')===0?'小程序IAP-'+x[1]:x[1];}
+function catRecs(c){
+ var out=[];
+ if(c.indexOf('iap:')===0){var pkg=c.slice(4);
+  IAP[pkg].forEach(function(n,i){var p=iapParse(n);out.push({name:n,sub:p.sub,items:[],who:'运营',key:'iap_'+pkg+'_'+i,empty:false,pfx:pkg.toLowerCase(),type:p.items.length&&p.sub?'混合':p.sub?'纯订阅':'纯内购'});});
+  return out;}
+ var m=c==='wx'||c==='dj'?c:null,pfx=c==='wx'?'novelh5':c==='dj'?'dramah5':c==='app'?'novelapp':'kalos';
+ if(m)MYS[m].forEach(function(x,i){out.push({name:esc(x.name),sub:x.sub,items:x.items,who:x.who,key:m+'_my_'+x.time+'_'+i,empty:true,pfx:pfx});});
+ rows.forEach(function(r,idx){
+  var who=m&&idx<5?'运营':r[3];
+  var r2=m==='wx'?r[2].replace(/bonus/g,'书券'):r[2];
+  var items=(FULL[r[0]]||r2.split('；')).map(function(x){return m==='wx'?x.replace(/bonus/g,'书券'):x}).filter(function(x){return x.indexOf('...')<0&&x.indexOf('…')<0});
+  out.push({name:r[0],sub:r[1],items:items,who:who,key:c+'_'+idx,empty:false,pfx:pfx});});
+ return out;}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function setQuick(q){var t=new Date(),f=new Date();if(q==1){t.setDate(t.getDate()-1);f.setDate(f.getDate()-1);}if(q==7)f.setDate(f.getDate()-6);
+ document.getElementById('fFrom').value=ymd(f);document.getElementById('fTo').value=ymd(t);
+ document.querySelectorAll('.qk').forEach(function(x){x.classList.toggle('on',x.dataset.q==q);});}
+function dayCount(){var f=new Date(DF.from),t=new Date(DF.to);var n=Math.round((t-f)/864e5)+1;return n>0?n:0;}
+function renderDash(){
+ var days=dayCount(),list=catRecs(DF.cat).filter(function(r){return (!DF.name||r.name.indexOf(DF.name)>=0)&&(!DF.who||r.who===DF.who);});
+ var h='<div class="tr th"><div class="td dn">模板名称</div><div class="td">模板类型</div><div class="td">绑定link数量</div><div class="td">充值人数</div><div class="td">总订单数</div><div class="td">总充值金额</div><div class="td">ARPPU</div><div class="td">订阅金额占比</div><div class="td dop">操作</div></div>';
+ var sum={ppl:0,ord:0,amt:0};
+ list.forEach(function(r){
+  var k='d|'+r.key+'|'+DF.from+'|'+DF.to,st=statsOf(k,r.sub,r.items,r.empty||!days,r.pfx,days);if(r.type)st.type=r.type;
+  STATS[k]={name:r.name,st:st,sub:r.sub,items:r.items};sum.ppl+=st.ppl;sum.ord+=st.ord;sum.amt+=st.amt;
+  h+='<div class="tr"><div class="td dn" title="'+r.name.replace(/"/g,'&quot;')+'">'+r.name+'</div><div class="td">'+st.type+'</div><div class="td">'+st.links+'</div><div class="td">'+st.ppl+'</div><div class="td">'+st.ord+'</div><div class="td">'+st.amt.toFixed(2)+'</div><div class="td">'+st.arppu.toFixed(2)+'</div><div class="td">'+(st.subRatio*100).toFixed(1)+'%</div><div class="td dop c5"><i class="g" data-k="'+k+'">充值详情</i></div></div>';});
+ if(!list.length)h+='<div class="dempty">暂无数据</div>';
+ document.getElementById('dtbl').innerHTML=h;
+ document.getElementById('dsum').textContent='共 '+list.length+' 条 · 统计时间 '+DF.from+' 至 '+DF.to;
+}
+function fillWho(){var ws=[];catRecs(DF.cat).forEach(function(r){if(ws.indexOf(r.who)<0)ws.push(r.who);});
+ document.getElementById('fWhoL').innerHTML=['全部'].concat(ws).map(function(w){var v=w==='全部'?'':w;return '<div class="dd-it'+(v===TMP.who?' sel':'')+'" data-v="'+v+'"><span>'+w+'</span><span></span></div>';}).join('');}
+function fillCat(){var h='';CATS.forEach(function(c,i){if(i===4)h+='<div class="dd-grp">小程序IAP</div>';
+  h+='<div class="dd-it'+(c[0]===TMP.cat?' sel':'')+'" data-v="'+c[0]+'"'+(i>=4?' style="padding-left:20px"':'')+'><span>'+c[1]+'</span><span></span></div>';});
+ document.getElementById('fCatL').innerHTML=h;}
+var TMP={cat:'kalos',who:''};
+function syncF(){document.getElementById('fCatV').textContent=catName(TMP.cat);var wv=document.getElementById('fWhoV');wv.textContent=TMP.who||'全部';}
+function applyF(){DF.cat=TMP.cat;DF.who=TMP.who;DF.name=document.getElementById('fName').value.trim();DF.from=document.getElementById('fFrom').value;DF.to=document.getElementById('fTo').value;renderDash();}
+['fCat','fWho'].forEach(function(id){var b=document.getElementById(id);b.onclick=function(e){
+ var it=e.target.closest('.dd-it');
+ if(it){if(id==='fCat'){TMP.cat=it.dataset.v;TMP.who='';}else TMP.who=it.dataset.v;syncF();b.classList.remove('open');e.stopPropagation();return;}
+ if(id==='fCat')fillCat();else fillWho();
+ document.querySelectorAll('.fbox.dd.open').forEach(function(x){if(x!==b)x.classList.remove('open')});b.classList.toggle('open');e.stopPropagation();};});
+document.addEventListener('click',function(){document.querySelectorAll('.fbox.dd.open').forEach(function(x){x.classList.remove('open')});});
+document.querySelectorAll('.qk').forEach(function(q){q.onclick=function(){setQuick(+q.dataset.q);};});
+['fFrom','fTo'].forEach(function(id){document.getElementById(id).onchange=function(){document.querySelectorAll('.qk').forEach(function(x){x.classList.remove('on')});};});
+document.getElementById('fQuery').onclick=applyF;
+document.getElementById('fReset').onclick=function(){TMP={cat:'kalos',who:''};document.getElementById('fName').value='';setQuick(0);syncF();applyF();};
+document.querySelectorAll('#dtabs span').forEach(function(t){t.onclick=function(){document.querySelectorAll('#dtabs span').forEach(function(x){x.classList.remove('on')});t.classList.add('on');
+ var on=t.textContent==='充值模版数据';document.getElementById('dashFil').style.display=on?'':'none';document.getElementById('dashBody').style.display=on?'':'none';};});
+setQuick(0);syncF();applyF();
+function showPage(v){document.querySelectorAll('.sub[data-view]').forEach(function(x){x.classList.toggle('act',x.dataset.view===v)});
+ document.getElementById('tplView').style.display=v==='tpl'?'':'none';document.getElementById('dashView').style.display=v==='dash'?'block':'none';
+ document.querySelector('.crumb').innerHTML=v==='dash'?'统计报表 &nbsp;/&nbsp; <b>投放数据看板</b>':'投放配置 &nbsp;/&nbsp; <b>充值模版</b>';
+ if(v==='dash')renderDash();}
+document.querySelectorAll('.sub[data-view]').forEach(function(x){x.onclick=function(){showPage(x.dataset.view);};});
 </script>
 </body>
 </html>
