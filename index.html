@@ -281,6 +281,20 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .si i.up{border-bottom:4px solid #c0c4cc;border-top:0}
 .si i.dn{border-top:4px solid #c0c4cc;border-bottom:0}
 .si i.up.on{border-bottom-color:#2b6ef2}.si i.dn.on{border-top-color:#2b6ef2}
+.casc{display:none;position:absolute;left:-1px;top:30px;background:#fff;border:1px solid #e4e7ed;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.1);z-index:6;cursor:default}
+.fbox.dd.open .casc{display:flex}
+.casc .cc1,.casc .cc2{min-width:142px;padding:4px 0;max-height:240px;overflow-y:auto}
+.casc .cc2{border-left:1px solid #eef0f3;min-width:150px}
+.casc .ci{display:flex;align-items:center;height:28px;padding:0 10px 0 12px;font-size:10.5px;color:#1f2329;cursor:pointer;white-space:nowrap}
+.casc .ci:hover{background:#f5f7fa}
+.casc .ci.act{background:#f2f4f8;color:#2b6ef2;font-weight:600}
+.casc .ci .ck{width:11px;height:11px;border:1px solid #dcdfe6;border-radius:2px;margin-right:9px;flex:none;background:#fff;position:relative}
+.casc .ci.sel .ck{background:#2b6ef2;border-color:#2b6ef2}
+.casc .ci.sel .ck:after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.casc .ci.sel{color:#2b6ef2}
+.casc .ci .ar2{margin-left:auto;padding-left:10px;color:#8a8f99;font-size:10px}
+.casc .tg{margin-left:6px;font-size:8.5px;color:#2b6ef2;background:#eaf1fe;border-radius:3px;padding:0 4px;line-height:14px}
+.casc .emp{padding:8px 12px;font-size:10px;color:#a8abb2}
 .dempty{padding:40px 0;text-align:center;color:#8a8f99;font-size:10.5px}
 .dsum{font-size:9.5px;color:#8a8f99;margin-top:8px}
 
@@ -371,7 +385,7 @@ body.pd-open .mask3{right:360px}
   <div class="dtabs" id="dtabs"><span>本地连接报表</span><span>广告组报表</span><span>FB广告提醒</span><span class="on">充值模版数据</span></div>
   <div id="dashFil">
   <div class="dfil">
-   <div class="fbox dd" id="fCat" style="width:200px"><span class="fl">分类</span><span class="fv" id="fCatV">Kalos包</span><span class="dd-ar">⌄</span><div class="dd-list" id="fCatL"></div></div>
+   <div class="fbox dd" id="fCat" style="width:200px"><span class="fl">所属包</span><span class="fv" id="fCatV">KalosTV</span><span class="dd-ar">⌄</span><div class="casc" id="fCatL"><div class="cc1" id="cc1"></div><div class="cc2" id="cc2"></div></div></div>
    <span class="flab" style="margin-left:6px">时间</span>
    <div class="fbox" id="fTime" style="padding-left:4px"><input type="date" id="fFrom" style="width:112px"><span style="color:#a8abb2">至</span><input type="date" id="fTo" style="width:112px"></div>
    <span id="fQk" style="display:inline-flex;gap:2px"><span class="qk on" data-q="0">今天</span><span class="qk" data-q="1">昨天</span><span class="qk" data-q="7">近7天</span></span>
@@ -736,15 +750,22 @@ if(iapDD)iapDD.onclick=function(e){var it=e.target.closest('.dd-it');if(!it)retu
 if(iapDD)document.addEventListener('click',function(e){if(!iapDD.contains(e.target))iapDD.classList.remove('open');});
 
 /* ===== 投放数据看板 ===== */
-var CATS=[['kalos','Kalos包'],['app','网文APP'],['wx','网文H5'],['dj','短剧H5'],['iap:HitDrama','HitDrama'],['iap:DramaCatch','DramaCatch'],['iap:ReelLuxe','ReelLuxe']];
-var DF={cat:'kalos',from:'',to:'',name:'',who:''};
-function catName(c){var x=CATS.filter(function(k){return k[0]===c})[0];return c.indexOf('iap:')===0?'小程序IAP-'+x[1]:x[1];}
+var PKG=[
+ {g:'App',items:[['app:KalosTV','KalosTV'],['app:popkon','popkon','司南'],['app:TanuTV','TanuTV'],['app:NovelOasis','NovelOasis'],['app:lereader','lereader']]},
+ {g:'小程序(IAA)',items:[]},
+ {g:'小程序(IAP)',items:[['iap:HitDrama','HitDrama'],['iap:DramaCatch','DramaCatch'],['iap:ReelLuxe','ReelLuxe']]},
+ {g:'端原生',items:[]},
+ {g:'短剧H5',items:[]}];
+var CATS=[];PKG.forEach(function(g){g.items.forEach(function(x){CATS.push(x);});});
+var CASC_G=0;
+var DF={cat:'app:KalosTV',from:'',to:'',name:'',who:''};
+function catName(c){var x=CATS.filter(function(k){return k[0]===c})[0];return x?x[1]:c;}
 function catRecs(c){
  var out=[];
  if(c.indexOf('iap:')===0){var pkg=c.slice(4);
   IAP[pkg].forEach(function(n,i){var p=iapParse(n);out.push({name:n,sub:p.sub,items:[],who:'运营',key:'iap_'+pkg+'_'+i,empty:false,pfx:pkg.toLowerCase(),type:p.items.length&&p.sub?'混合':p.sub?'纯订阅':'纯内购'});});
   return out;}
- var m=c==='wx'||c==='dj'?c:null,pfx=c==='wx'?'novelh5':c==='dj'?'dramah5':c==='app'?'novelapp':'kalos';
+ var pk=c.slice(4),m=null,pfx=pk.toLowerCase();
  if(m)MYS[m].forEach(function(x,i){out.push({name:esc(x.name),sub:x.sub,items:x.items,who:x.who,key:m+'_my_'+x.time+'_'+i,empty:true,pfx:pfx});});
  rows.forEach(function(r,idx){
   var who=m&&idx<5?'运营':r[3];
@@ -776,29 +797,37 @@ document.getElementById('dtbl').addEventListener('click',function(e){var t=e.tar
  if(SORT.k===k)SORT.dir=-SORT.dir;else{SORT.k=k;SORT.dir=-1;}renderDash();});
 function fillWho(){var ws=[];catRecs(DF.cat).forEach(function(r){if(ws.indexOf(r.who)<0)ws.push(r.who);});
  document.getElementById('fWhoL').innerHTML=['全部'].concat(ws).map(function(w){var v=w==='全部'?'':w;return '<div class="dd-it'+(v===TMP.who?' sel':'')+'" data-v="'+v+'"><span>'+w+'</span><span></span></div>';}).join('');}
-function fillCat(){var h='';CATS.forEach(function(c,i){if(i===4)h+='<div class="dd-grp">小程序IAP</div>';
-  h+='<div class="dd-it'+(c[0]===TMP.cat?' sel':'')+'" data-v="'+c[0]+'"'+(i>=4?' style="padding-left:20px"':'')+'><span>'+c[1]+'</span><span></span></div>';});
- document.getElementById('fCatL').innerHTML=h;}
-var TMP={cat:'kalos',who:''};
+function fillCat(){
+ var h='';PKG.forEach(function(g,i){var has=g.items.some(function(x){return x[0]===TMP.cat;});
+  h+='<div class="ci'+(i===CASC_G?' act':'')+(has?' sel':'')+'" data-g="'+i+'"><span class="ck"></span>'+g.g+'<span class="ar2">›</span></div>';});
+ document.getElementById('cc1').innerHTML=h;
+ var it=PKG[CASC_G].items;
+ document.getElementById('cc2').innerHTML=it.length?it.map(function(x){return '<div class="ci'+(x[0]===TMP.cat?' sel':'')+'" data-v="'+x[0]+'"><span class="ck"></span>'+x[1]+(x[2]?'<span class="tg">'+x[2]+'</span>':'')+'</div>';}).join(''):'<div class="emp">暂无包</div>';}
+function curGroup(){var gi=0;PKG.forEach(function(g,i){if(g.items.some(function(x){return x[0]===TMP.cat;}))gi=i;});return gi;}
+var TMP={cat:'app:KalosTV',who:''};
 function syncF(){document.getElementById('fCatV').textContent=catName(TMP.cat);var wv=document.getElementById('fWhoV');wv.textContent=TMP.who||'全部';}
 function applyF(){DF.cat=TMP.cat;DF.who=TMP.who;DF.name=document.getElementById('fName').value.trim();DF.from=document.getElementById('fFrom').value;DF.to=document.getElementById('fTo').value;renderDash();}
 ['fCat','fWho'].forEach(function(id){var b=document.getElementById(id);b.onclick=function(e){
+ if(id==='fCat'){var gi=e.target.closest('#cc1 .ci');if(gi){CASC_G=+gi.dataset.g;fillCat();e.stopPropagation();return;}
+  var lf=e.target.closest('#cc2 .ci');if(lf){TMP.cat=lf.dataset.v;TMP.who='';syncF();b.classList.remove('open');e.stopPropagation();return;}
+  if(e.target.closest('.casc')){e.stopPropagation();return;}}
  var it=e.target.closest('.dd-it');
- if(it){if(id==='fCat'){TMP.cat=it.dataset.v;TMP.who='';}else TMP.who=it.dataset.v;syncF();b.classList.remove('open');e.stopPropagation();return;}
- if(id==='fCat')fillCat();else fillWho();
+ if(it){TMP.who=it.dataset.v;syncF();b.classList.remove('open');e.stopPropagation();return;}
+ if(id==='fCat'){CASC_G=curGroup();fillCat();}else fillWho();
  document.querySelectorAll('.fbox.dd.open').forEach(function(x){if(x!==b)x.classList.remove('open')});b.classList.toggle('open');e.stopPropagation();};});
 document.addEventListener('click',function(){document.querySelectorAll('.fbox.dd.open').forEach(function(x){x.classList.remove('open')});});
 document.querySelectorAll('.qk').forEach(function(q){q.onclick=function(){setQuick(+q.dataset.q);};});
 ['fFrom','fTo'].forEach(function(id){document.getElementById(id).onchange=function(){document.querySelectorAll('.qk').forEach(function(x){x.classList.remove('on')});};});
 document.getElementById('fQuery').onclick=applyF;
-document.getElementById('fReset').onclick=function(){TMP={cat:'kalos',who:''};document.getElementById('fName').value='';setQuick(0);syncF();applyF();};
+function resetDash(){TMP={cat:'app:KalosTV',who:''};document.getElementById('fName').value='';setQuick(0);syncF();applyF();}
+document.getElementById('fReset').onclick=resetDash;
 document.querySelectorAll('#dtabs span').forEach(function(t){t.onclick=function(){document.querySelectorAll('#dtabs span').forEach(function(x){x.classList.remove('on')});t.classList.add('on');
- var on=t.textContent==='充值模版数据';document.getElementById('dashFil').style.display=on?'':'none';document.getElementById('dashBody').style.display=on?'':'none';};});
+ var on=t.textContent==='充值模版数据';document.getElementById('dashFil').style.display=on?'':'none';document.getElementById('dashBody').style.display=on?'':'none';if(on){SORT={k:null,dir:-1};resetDash();}};});
 setQuick(0);syncF();applyF();
 function showPage(v){document.querySelectorAll('.sub[data-view]').forEach(function(x){x.classList.toggle('act',x.dataset.view===v)});
  document.getElementById('tplView').style.display=v==='tpl'?'':'none';document.getElementById('dashView').style.display=v==='dash'?'block':'none';
  document.querySelector('.crumb').innerHTML=v==='dash'?'统计报表 &nbsp;/&nbsp; <b>投放数据看板</b>':'投放配置 &nbsp;/&nbsp; <b>充值模版</b>';
- if(v==='dash')renderDash();}
+ if(v==='dash'){SORT={k:null,dir:-1};resetDash();}}
 document.querySelectorAll('.sub[data-view]').forEach(function(x){x.onclick=function(){showPage(x.dataset.view);};});
 
 /* ===== 页面说明 ===== */
@@ -808,17 +837,17 @@ function dh_(i){return function(){return document.querySelector('#dBody .tr.th .
 function q_(s){return function(){return document.querySelector(s);};}
 var PD=[
  {g:'页面概述',items:[
-  {t:'页面定位',el:q_('#dashView .dcard'),c:['入口：左侧菜单「统计报表 → 投放数据看板」，顶部 Tab「充值模版数据」。','用途：按「模版」和「档位」两个层级查看充值效果，给投放人员选择充值模版提供数据依据。','本页为只读统计页，不提供任何新增、编辑、删除操作。','数据范围：按「分类」区分包，一次只展示一个包的模版。']}]},
+  {t:'页面定位',el:q_('#dashView .dcard'),c:['入口：左侧菜单「统计报表 → 投放数据看板」，顶部 Tab「充值模版数据」。','用途：按「模版」和「档位」两个层级查看充值效果，给投放人员选择充值模版提供数据依据。','本页为只读统计页，不提供任何新增、编辑、删除操作。','数据范围：按「所属包」区分，一次只展示一个包的模版。']}]},
  {g:'顶部 Tab',items:[
-  {t:'充值模版数据（本期新增）',el:q_('#dtabs span:nth-child(4)'),c:['位置：在「FB广告提醒」之后，为第 4 个 Tab。','切换到其他 Tab 时，隐藏本 Tab 的筛选区和列表；切回时保留上次的筛选条件和排序。']}]},
+  {t:'充值模版数据（本期新增）',el:q_('#dtabs span:nth-child(4)'),c:['位置：在「FB广告提醒」之后，为第 4 个 Tab。','切换到其他 Tab 时，隐藏本 Tab 的筛选区和列表。','切回本 Tab（或从左侧菜单重新进入本页）时，不保留之前的筛选条件和排序：筛选恢复默认值，列表恢复默认排序，并重新查询。']}]},
  {g:'筛选区',items:[
-  {t:'分类',el:q_('#fCat'),c:['控件：下拉单选，必选，不可清空。','选项及顺序：Kalos包、网文APP、网文H5、短剧H5、小程序IAP（分组标题，不可选）→ HitDrama、DramaCatch、ReelLuxe。','默认值：Kalos包。','选中小程序IAP 下的包时，输入框显示「小程序IAP-包名」，如「小程序IAP-HitDrama」。','切换分类时，「创建人」重置为「全部」，因为不同包的创建人不同。','只改选项不会立即刷新列表，需要点「查询」。']},
-  {t:'时间',el:q_('#fTime'),c:['控件：日期范围选择，开始日期和结束日期都必填，精确到天。','默认值：今天至今天。','统计口径：按订单支付成功时间落在所选日期范围内统计，起止日期都包含（闭区间）。','时区：北京时间（UTC+8）'+TBD+'。','校验：结束日期不能早于开始日期；最大跨度 '+TBD+'（建议 90 天）。','手动修改日期后，快捷按钮的选中态清除。']},
-  {t:'今天 / 昨天 / 近7天',el:q_('#fQk'),c:['快捷选择，点击后回填上面的日期范围，并高亮当前按钮。','今天：开始=结束=当天。','昨天：开始=结束=当天-1。','近7天：开始=当天-6，结束=当天，共 7 天，包含今天。','只回填日期，不立即刷新列表，需要点「查询」。']},
-  {t:'模版名称',el:q_('#fNameBox'),c:['控件：文本输入框，可为空。','匹配方式：模糊匹配（包含即可），区分大小写 '+TBD+'。','前后空格自动去除；为空时不按名称过滤。','最大长度 30 个字符，和新建模版时的名称长度一致。']},
-  {t:'创建人',el:q_('#fWho'),c:['控件：下拉单选，默认「全部」。','选项来源：当前「分类」下所有模版的创建人，去重后展示，第一个固定为「全部」。','选「全部」时不按创建人过滤。','小程序IAP 的模版创建人统一为「运营」（数据来自运营后台）。']},
-  {t:'重置',el:q_('#fReset'),c:['点击后恢复默认条件：分类=Kalos包，时间=今天，模版名称=空，创建人=全部，并立即刷新列表。','不清除列表的排序状态。']},
-  {t:'查询',el:q_('#fQuery'),c:['点击后按当前筛选条件请求数据并刷新列表。','建议请求参数：category（包标识）、start_date、end_date、template_name、creator、sort_field、sort_order。','请求中按钮显示加载态，防止重复点击。']}]},
+  {t:'所属包',el:q_('#fCat'),c:['控件：两级级联选择，单选，必选，不可清空。左列为包类型，右列为该类型下的包。','一级选项及顺序：App、小程序(IAA)、小程序(IAP)、端原生、短剧H5，与「本地连接报表」的所属包选项一致。','二级选项：App → KalosTV、popkon（带「司南」标签）、TanuTV、NovelOasis、lereader；小程序(IAP) → HitDrama、DramaCatch、ReelLuxe；小程序(IAA)、端原生、短剧H5 下的包 '+TBD+'。','选项来源：取系统包配置表，按包类型分组，不在前端写死。','默认值：App → KalosTV。','鼠标悬停或点击一级项时展开右侧二级列表；点击二级包完成选择，下拉收起，输入框显示包名。','已选包所在的一级项和该包都显示勾选。','切换所属包时，「创建人」重置为「全部」，因为不同包的创建人不同。','只改选项不会立即刷新列表，需要点「查询」。']},
+  {t:'时间',el:q_('#fTime'),c:['控件：日期范围选择，开始日期和结束日期都必填，精确到天。','默认值：今天至今天。','统计口径：按订单支付成功时间落在所选日期范围内统计，起止日期都包含（闭区间）。','校验：结束日期不能早于开始日期。','手动修改日期后，快捷按钮的选中态清除。']},
+  {t:'今天 / 昨天 / 近7天',el:q_('#fQk'),c:['快捷选择，点击后回填上面的日期范围，并高亮当前按钮。','今天：开始=结束=当天。','昨天：开始=结束=当天-1。','近7天：开始=当天-6，结束=当天，共 7 天，包含今天。']},
+  {t:'模版名称',el:q_('#fNameBox'),c:['控件：文本输入框，可为空。','匹配方式：模糊匹配（包含即可）。','最大长度 30 个字符，和新建模版时的名称长度一致。']},
+  {t:'创建人',el:q_('#fWho'),c:['控件：下拉单选，默认「全部」。','选项来源：当前「所属包」下所有模版的创建人，去重后展示，第一个固定为「全部」。','选「全部」时不按创建人过滤。','小程序IAP 的模版创建人统一为「运营」（数据来自运营后台）。']},
+  {t:'重置',el:q_('#fReset'),c:['点击后恢复默认条件：所属包=KalosTV，时间=今天，模版名称=空，创建人=全部，并立即刷新列表。','不清除列表的排序状态。']},
+  {t:'查询',el:q_('#fQuery'),c:['点击后按当前筛选条件请求数据并刷新列表。','建议请求参数：package_id（包标识）、start_date、end_date、template_name、creator、sort_field、sort_order。','请求中按钮显示加载态，防止重复点击。']}]},
  {g:'列表字段',items:[
   {t:'模板名称',el:hd_(1),c:['取值：充值模版名称，原样展示。','超出列宽时单行省略（…），鼠标悬停显示完整名称。','不支持排序。']},
   {t:'模板类型',el:hd_(2),c:['枚举：纯订阅 / 纯内购 / 混合。','判定规则（按模版配置的档位，不按时间范围内是否有订单）：','· 纯订阅：只有订阅档位（周卡、月卡、年卡、日卡、首冲优惠周卡等）；','· 纯内购：只有单次充值档位（常规区域的金币档位）；','· 混合：两者都有。','小程序IAP：按运营后台的模版类型字段 '+TBD+'。','排序时按 纯内购 → 纯订阅 → 混合 的顺序。']},
