@@ -44,7 +44,8 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .tr.th{height:48px;background:#f7f8fa;border:0;font-weight:600;font-size:9.5px;margin-top:0}
 .td{padding-left:8px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}
 .tr .td{min-width:0}
-.c1{flex:1 1 0}.c2{flex:1 1 0;padding-right:12px}.c3{flex:.8 1 0}.c4{flex:.8 1 0}.c5{flex:none;width:140px;display:flex;gap:8px}
+.c1{flex:1.1 1 0}.c2{flex:1.3 1 0;padding-right:12px}.c3{flex:none;width:70px}.c4{flex:none;width:122px}.c5{flex:none;width:176px;display:flex;gap:8px}
+.cn{flex:none;width:64px}.cn.w{width:76px}
 .tr:not(.th):hover{background:#f5f7fa}
 .c2{overflow:visible!important;position:relative;text-overflow:clip!important}
 .c2 .tx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -54,6 +55,10 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .th .td{padding-left:8px;font-weight:600}
 .c5 i{font-style:normal;color:#fff;height:23px;line-height:23px;width:46px;text-align:center;border-radius:4px;font-size:10px;font-weight:600}
 .y{background:#f9b200}.u{background:#1f6bf0}
+.c5 i.g{background:#13c25c;width:58px;cursor:pointer}
+.mask3{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.dt{padding:6px 20px 24px}
+.dt .td{flex:1 1 0}.dt .td.d1{flex:1.8 1 0}
 .mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .modal{position:absolute;left:50%;transform:translateX(-50%);top:clamp(16px,12%,132px);width:min(1254px,calc(100% - 40px));min-width:900px;max-height:calc(100% - 32px);overflow-y:auto;background:#fff;border-radius:6px;min-height:294px}
 .mh{height:45px;border-bottom:1px solid #e8eaef;display:flex;align-items:center;padding:0 20px;font-size:12px;position:relative}
@@ -323,6 +328,13 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
  </div>
 </div>
 
+<div class="mask3" id="mask3">
+ <div class="modal">
+  <div class="mh"><span id="dTitle">充值详情</span><span class="x" onclick="document.getElementById('mask3').style.display='none'">✕</span></div>
+  <div class="dt" id="dBody"></div>
+ </div>
+</div>
+
 <div class="mask2" id="mask2">
  <div class="m2">
   <h4>档位设置</h4><span class="x" id="m2x">✕</span>
@@ -501,23 +513,55 @@ var rows=[
 ["lyr-高冲模板-9.99起-24.99周卡-副本2-副本2-副本0","24.99vip订阅周卡","9.99($) 700coin 赠 0bonus 赠送比例 0%；19.99($) ...","developer","2026-08-17 02:35:49"],
 ["lyr-高冲模板-9.99起-24.99周卡-副本2-副本2","24.99vip订阅周卡","9.99($) 700coin 赠 0bonus 赠送比例 0%；19.99($) ...","张云蕾","2026-07-24 18:45:37"]
 ];
-var hd='<div class="tr th"><div class="td c1">模板名称</div><div class="td c2">档位</div><div class="td c3">创建人</div><div class="td c4">创建时间</div><div class="td c5" style="display:block;padding-left:8px">操作</div></div>';
+var hd='<div class="tr th"><div class="td c1">模板名称</div><div class="td cn">模板类型</div><div class="td c2">档位</div><div class="td cn w">绑定link数量</div><div class="td cn">充值人数</div><div class="td cn">总订单数</div><div class="td cn w">总充值金额</div><div class="td cn">ARPPU</div><div class="td cn">订阅占比</div><div class="td c3">创建人</div><div class="td c4">创建时间</div><div class="td c5" style="display:block;padding-left:8px">操作</div></div>';
 var FULL={"模版1":["119.99($) 8400coin 赠 1000bonus 赠送比例 12%","99.99($) 7000coin 赠 500bonus 赠送比例 8%","79.99($) 5600coin 赠 200bonus 赠送比例 4%","59.99($) 4200coin 赠 100bonus 赠送比例 3%","49.99($) 3500coin 赠 50bonus 赠送比例 2%","0.99($) 70coin 赠 1bonus 赠送比例 2%"]};
 var MYS={dj:JSON.parse(localStorage.getItem('dj_h5_tpl')||'[]'),wx:JSON.parse(localStorage.getItem('wx_h5_tpl')||'[]')};
-function rowHtml(name,sub,items,who,time,edit){
+var STATS={};
+function seed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return function(){h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
+var KIND={'日卡':'day','三日卡':'3day','周卡':'week','月卡':'month','年卡':'year'};
+function tiersOf(sub,items){
+ var t=[];
+ (sub||'').split('、').forEach(function(x){var m=x.match(/^([\d.]+)vip订阅(\S*?卡)(首冲优惠)?/);if(!m)return;
+  t.push({id:(MODEKEY())+'.subscribeby'+(KIND[m[2]]||'week')+(m[3]?'.first':'')+'.'+m[1].replace('.',''),type:'订阅充值',price:m[1]});});
+ items.forEach(function(x){var m=x.match(/^([\d.]+)\(\$\)\s*(\d+)coin/);if(!m)return;t.push({id:MODEKEY()+'.'+m[2],type:'单次充值',price:m[1]});});
+ return t;}
+function MODEKEY(){return BUILD_MODE==='wx'?'novelh5':'dramah5';}
+var BUILD_MODE=null;
+function statsOf(key,sub,items,empty){
+ var tiers=tiersOf(sub,items),r=seed(key),tot={ppl:0,ord:0,amt:0,subAmt:0};
+ tiers.forEach(function(t){
+  if(empty){t.ppl=0;t.ord=0;}
+  else{t.ppl=2+Math.floor(r()*70);t.ord=t.type==='订阅充值'?t.ppl+Math.floor(r()*t.ppl*0.15):Math.round(t.ppl*(1+r()*0.8));}
+  var a=t.ord*parseFloat(t.price);tot.ord+=t.ord;tot.amt+=a;if(t.type==='订阅充值')tot.subAmt+=a;tot.ppl+=t.ppl;});
+ var hasS=tiers.some(function(t){return t.type==='订阅充值'}),hasR=tiers.some(function(t){return t.type==='单次充值'});
+ var ppl=empty?0:Math.max(Math.round(tot.ppl*0.9),Math.max.apply(null,tiers.map(function(t){return t.ppl}).concat([0])));
+ return {tiers:tiers,type:hasS&&hasR?'混合':hasS?'纯订阅':'纯内购',links:empty?0:Math.floor(r()*18)+1,ppl:ppl,ord:tot.ord,amt:tot.amt,
+  arppu:ppl?tot.amt/ppl:0,subRatio:tot.amt?tot.subAmt/tot.amt:0};}
+function rowHtml(name,sub,items,who,time,edit,key,empty,disp){
+ var st=statsOf(key,sub,items,empty);STATS[key]={name:name,st:st};
  var tip='订阅模版: '+(sub||'无')+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):' 无');
- return '<div class="tr"><div class="td c1">'+name+'</div><div class="td c2"><span class="tx">订阅模版: '+(sub||'无')+'<br>常规区域: '+(items.join('；')||'无')+'</span><div class="tip">'+tip+'</div></div><div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px"><i class="y">复制</i>'+(edit?'<i class="u">编辑</i>':'')+'</div></div>';
+ return '<div class="tr"><div class="td c1">'+name+'</div><div class="td cn">'+st.type+'</div><div class="td c2"><span class="tx">订阅模版: '+(sub||'无')+'<br>常规区域: '+(disp||items.join('；')||'无')+'</span><div class="tip">'+tip+'</div></div>'+
+  '<div class="td cn w">'+st.links+'</div><div class="td cn">'+st.ppl+'</div><div class="td cn">'+st.ord+'</div><div class="td cn w">'+st.amt.toFixed(2)+'</div><div class="td cn">'+st.arppu.toFixed(2)+'</div><div class="td cn">'+(st.subRatio*100).toFixed(1)+'%</div>'+
+  '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px"><i class="y">复制</i>'+(edit?'<i class="u">编辑</i>':'')+'<i class="g" data-k="'+key+'">充值详情</i></div></div>';
 }
+function showDetail(key){
+ var d=STATS[key];if(!d)return;var st=d.st;
+ document.getElementById('dTitle').textContent='充值详情 - '+d.name.replace(/<[^>]+>/g,'');
+ var h='<div class="tr th"><div class="td d1">档位id</div><div class="td">档位类型</div><div class="td">档位价格(美元)</div><div class="td">充值人数</div><div class="td">订单数</div><div class="td">订单数占比(百分比)</div><div class="td">人均订单数</div></div>';
+ st.tiers.forEach(function(t){h+='<div class="tr"><div class="td d1">'+t.id+'</div><div class="td">'+t.type+'</div><div class="td">'+t.price+'</div><div class="td">'+t.ppl+'</div><div class="td">'+t.ord+'</div><div class="td">'+(st.ord?(t.ord/st.ord*100).toFixed(1):'0.0')+'%</div><div class="td">'+(t.ppl?(t.ord/t.ppl).toFixed(1):'0.0')+'</div></div>';});
+ if(!st.tiers.length)h+='<div class="tr"><div class="td" style="text-align:center;color:#8a8f99">暂无数据</div></div>';
+ document.getElementById('dBody').innerHTML=h;document.getElementById('mask3').style.display='block';
+}
+document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.c5 i.g');if(g)showDetail(g.dataset.k);});
 function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
-function build(m){var h=hd,op=!!m;
-if(op)MYS[m].forEach(function(m){h+=rowHtml(esc(m.name),m.sub,m.items,m.who,m.time,true);});
+function build(m){var h=hd,op=!!m;BUILD_MODE=m;STATS={};
+if(op)MYS[m].forEach(function(x,i){h+=rowHtml(esc(x.name),x.sub,x.items,x.who,x.time,true,m+'_my_'+x.time+'_'+i,true);});
 rows.forEach(function(r,idx){
 var ops=op&&idx<5,who=ops?'运营':r[3];
 var r2=m==='wx'?r[2].replace(/bonus/g,'书券'):r[2];
 var items=(FULL[r[0]]||r2.split('；')).map(function(x){return m==='wx'?x.replace(/bonus/g,'书券'):x}).filter(function(x){return x.indexOf('...')<0&&x.indexOf('…')<0});
 var _u=r2.split('；').filter(function(x){return x.indexOf('...')<0&&x.indexOf('…')<0});
-var tip='订阅模版: '+r[1]+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):'');
-h+='<div class="tr"><div class="td c1">'+r[0]+'</div><div class="td c2"><span class="tx">订阅模版: '+r[1]+'<br>常规区域: '+r2+'</span><div class="tip">'+tip+'</div></div><div class="td c3">'+who+'</div><div class="td c4">'+r[4]+'</div><div class="td c5" style="padding-left:8px"><i class="y">复制</i>'+(ops?'':'<i class="u">编辑</i>')+'</div></div>';
+h+=rowHtml(r[0],r[1],items,who,r[4],!ops,(m||'kalos')+'_'+idx,false,r2);
 });
 return h;}
 
