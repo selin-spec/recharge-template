@@ -329,6 +329,13 @@ body.pd-open #pdBtn:not(.moved){right:382px}
 .pi b em{font-style:normal;font-size:8.5px;color:#fff;background:#2b6ef2;border-radius:8px;padding:0 6px;margin-right:6px;line-height:14px}
 .pi ul{padding-left:14px}.pi li{margin:1px 0}
 .pi .tbd{color:#e6a23c}
+.pe{display:none;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid #eef0f3;background:#fafbfc}
+body.pd-can .pe{display:flex}
+.pbt{height:24px;line-height:22px;padding:0 10px;border:1px solid #dcdfe6;border-radius:4px;font-size:10px;cursor:pointer;background:#fff;color:#1f2329}
+.pbt.on{background:#2b6ef2;border-color:#2b6ef2;color:#fff}
+.ptip{font-size:9px;color:#8a8f99;margin-left:auto}
+body.pd-edit .pi .tt,body.pd-edit .pi ul{outline:1px dashed #b3c8f5;outline-offset:2px;border-radius:3px;cursor:text;min-height:14px}
+body.pd-edit .pi .tt:focus,body.pd-edit .pi ul:focus{outline:1.5px solid #2b6ef2;background:#fff}
 #pdSvg{position:fixed;left:0;top:0;pointer-events:none;z-index:55;overflow:visible}
 body.pd-open .main{right:360px}
 body.pd-open .mask3{right:360px}
@@ -466,7 +473,7 @@ body.pd-open .mask3{right:360px}
 
 
 <div id="pdBtn" title="可拖动">页面<br>说明</div>
-<div id="pdPanel"><div class="ph">页面说明<small>投放数据看板 · 充值模版数据</small><span class="x" id="pdClose">✕</span></div><div class="pb" id="pdBody"></div></div>
+<div id="pdPanel"><div class="ph">页面说明<small>投放数据看板 · 充值模版数据</small><span class="x" id="pdClose">✕</span></div><div class="pe" id="pdEditBar"><span class="pbt" id="pdEdit">编辑</span><span class="pbt" id="pdExport">导出</span><span class="pbt" id="pdReset">恢复默认</span><span class="ptip" id="pdTip"></span></div><div class="pb" id="pdBody"></div></div>
 <svg id="pdSvg"></svg>
 <script>
 function fitScreen(){var W=window.innerWidth,H=window.innerHeight,z=Math.min(1.227,Math.max(1,W/1278));document.body.style.zoom=z;document.body.style.height=(H/z)+'px';}
@@ -901,9 +908,26 @@ var PD=[
 ];
 document.documentElement.appendChild(document.getElementById('pdSvg'));
 var pdBody=document.getElementById('pdBody'),pdSvg=document.getElementById('pdSvg'),pdBtn=document.getElementById('pdBtn'),pdPin=null,pdHover=null,pdOpened=false;
-(function(){var h='',n=0;PD.forEach(function(g,gi){h+='<div class="pg"><h5>'+g.g+'</h5>';g.items.forEach(function(it,ii){n++;it.n=n;
-  h+='<div class="pi" data-g="'+gi+'" data-i="'+ii+'"><b><em>'+n+'</em>'+it.t+'</b><ul>'+it.c.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';});h+='</div>';});
- pdBody.innerHTML=h;})();
+var PD_KEY='pd_edit_v1',PD_CAN=/(?:^|[?&])edit=selin(?:&|$)/.test(location.search),PD_DEF=JSON.parse(JSON.stringify(PD.map(function(g){return g.items.map(function(it){return {t:it.t,c:it.c};});})));
+var PD_SAVED={};try{PD_SAVED=JSON.parse(localStorage.getItem(PD_KEY)||'{}')||{};}catch(e){}
+function pdKey(gi,ii){return gi+'_'+ii;}
+function pdRender(){var h='',n=0;PD.forEach(function(g,gi){h+='<div class="pg"><h5>'+g.g+'</h5>';g.items.forEach(function(it,ii){n++;it.n=n;
+  var o=PD_CAN&&PD_SAVED[pdKey(gi,ii)];if(o){it.t=o.t;it.c=o.c;}
+  h+='<div class="pi" data-g="'+gi+'" data-i="'+ii+'"><b><em>'+n+'</em><span class="tt">'+it.t+'</span></b><ul>'+it.c.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';});h+='</div>';});
+ pdBody.innerHTML=h;if(document.body.classList.contains('pd-edit'))pdSetEditable(true);}
+function pdSetEditable(on){pdBody.querySelectorAll('.pi .tt,.pi ul').forEach(function(x){if(on)x.setAttribute('contenteditable','true');else x.removeAttribute('contenteditable');});}
+function pdTip(t){var e=document.getElementById('pdTip');e.textContent=t;clearTimeout(pdTip._t);pdTip._t=setTimeout(function(){e.textContent='';},2500);}
+pdRender();
+if(PD_CAN){document.body.classList.add('pd-can');
+ document.getElementById('pdEdit').onclick=function(){var on=!document.body.classList.contains('pd-edit');document.body.classList.toggle('pd-edit',on);this.classList.toggle('on',on);this.textContent=on?'完成':'编辑';pdSetEditable(on);pdTip(on?'点击文字直接修改，回车新增一行':'已保存');};
+ pdBody.addEventListener('input',function(e){var p=e.target.closest('.pi');if(!p)return;var gi=+p.dataset.g,ii=+p.dataset.i,it=PD[gi].items[ii];
+  it.t=p.querySelector('.tt').innerHTML;var lis=[].map.call(p.querySelectorAll('ul li'),function(l){return l.innerHTML;}).filter(function(x){return x.replace(/<br>|&nbsp;|\s/g,'')!=='';});it.c=lis;
+  PD_SAVED[pdKey(gi,ii)]={t:it.t,c:it.c};localStorage.setItem(PD_KEY,JSON.stringify(PD_SAVED));pdTip('已自动保存');});
+ document.getElementById('pdExport').onclick=function(){var out=PD.map(function(g){return {g:g.g,items:g.items.map(function(it){return {t:it.t,c:it.c};})};});
+  var b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='页面说明_充值模版数据.json';a.click();pdTip('已导出，把文件发给助手发布');};
+ document.getElementById('pdReset').onclick=function(){if(!confirm('恢复为线上默认说明？你本地的修改会被清除。'))return;localStorage.removeItem(PD_KEY);PD_SAVED={};
+  PD.forEach(function(g,gi){g.items.forEach(function(it,ii){it.t=PD_DEF[gi][ii].t;it.c=PD_DEF[gi][ii].c;});});pdRender();pdTip('已恢复默认');};
+}
 function pdItem(el){return PD[+el.dataset.g].items[+el.dataset.i];}
 function pdEnsure(it){
  var m3=document.getElementById('mask3');
