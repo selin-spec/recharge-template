@@ -58,8 +58,11 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .c5 i.g{background:#13c25c;width:58px;cursor:pointer}
 .c5 i.v{background:#909399;cursor:pointer}
 .tabs span.iap{position:relative}
-.iapdd{position:absolute;z-index:15;width:180px;padding:0}
-.iapdd .dd-list{top:2px}
+.tabs .iapdd{position:absolute;z-index:15;width:180px;padding:0;left:0;top:100%;font-weight:400}
+.iapdd .dd-list{top:4px}
+.tabs .iapdd .dd-it{color:#1f2329;font-size:11px;font-weight:400}
+.tabs .iapdd .dd-it span{background:transparent;color:inherit;padding:0;line-height:28px;font-size:11px}
+.tabs .iapdd .dd-it.sel{color:#2b6ef2;font-weight:700}
 .vw{padding:16px 24px 26px;font-size:11px;line-height:22px}
 .vw .vr{display:flex;margin-bottom:6px}.vw .vr>b{flex:none;width:80px;color:#606266;font-weight:600}
 .vw .vr>div{flex:1}
@@ -291,8 +294,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 </div>
 
 <div class="main">
-  <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span><span class="iap" id="iapTab">小程序IAP <em id="iapPkg" style="font-style:normal">HitDrama</em> ⌄</span></div>
-  <div class="dd iapdd" id="iapDD"><div class="dd-list" id="iapList"></div></div>
+  <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span><span class="iap" id="iapTab">小程序IAP <em id="iapPkg" style="font-style:normal">HitDrama</em> ⌄<div class="dd iapdd" id="iapDD"><div class="dd-list" id="iapList"></div></div></span></div>
   <div class="form">
     <label>模版名称</label>
     <div class="inp" style="width:106px;margin-left:9px">模版名称</div>
@@ -546,9 +548,10 @@ function statsOf(key,sub,items,empty){
  return {tiers:tiers,type:hasS&&hasR?'混合':hasS?'纯订阅':'纯内购',links:empty?0:Math.floor(r()*18)+1,ppl:ppl,ord:tot.ord,amt:tot.amt,
   arppu:ppl?tot.amt/ppl:0,subRatio:tot.amt?tot.subAmt/tot.amt:0};}
 function rowHtml(name,sub,items,who,time,edit,key,empty,disp,iap){
- var st=statsOf(key,sub,items,empty);STATS[key]={name:name,st:st,sub:sub,items:items,disp:disp};
- var tip='订阅模版: '+(sub||'无')+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):' 无');
- return '<div class="tr"><div class="td c1">'+name+'</div><div class="td cn">'+st.type+'</div><div class="td c2"><span class="tx">订阅模版: '+(sub||'无')+'<br>常规区域: '+(disp||items.join('；')||'无')+'</span><div class="tip">'+tip+'</div></div>'+
+ var st=statsOf(key,sub,items,empty);if(iap&&iap.type)st.type=iap.type;STATS[key]={name:name,st:st,sub:sub,items:items,disp:disp};
+ var tip=iap?'订阅模板：'+iap.subName:'订阅模版: '+(sub||'无')+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):' 无');
+ var tx=iap?'订阅模板：'+iap.subName:'订阅模版: '+(sub||'无')+'<br>常规区域: '+(disp||items.join('；')||'无');
+ return '<div class="tr"><div class="td c1">'+name+'</div><div class="td cn">'+st.type+'</div><div class="td c2"><span class="tx">'+tx+'</span><div class="tip">'+tip+'</div></div>'+
   '<div class="td cn w">'+st.links+'</div><div class="td cn">'+st.ppl+'</div><div class="td cn">'+st.ord+'</div><div class="td cn w">'+st.amt.toFixed(2)+'</div><div class="td cn">'+st.arppu.toFixed(2)+'</div><div class="td cn">'+(st.subRatio*100).toFixed(1)+'%</div>'+
   '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px">'+(iap?'':'<i class="v" data-k="'+key+'">查看</i><i class="y">复制</i>')+(edit&&!iap?'<i class="u">编辑</i>':'')+'<i class="g" data-k="'+key+'">充值详情</i></div></div>';
 }
@@ -587,7 +590,10 @@ function iapParse(n){
  return {sub:sub.join('、'),items:items,disp:beans?'豆默认模版':''};
 }
 function buildIap(){var h=hd;
- IAP[IAP_PKG].forEach(function(n,i){var p=iapParse(n);h+=rowHtml(n,p.sub,p.items,'运营','-',false,'iap_'+IAP_PKG+'_'+i,false,p.disp,true);});
+ IAP[IAP_PKG].forEach(function(n,i){var p=iapParse(n);
+  var subName=n.replace(/\+豆默认模版$/,'').replace(/\+豆模版$/,'模版');
+  var type=p.items.length&&p.sub?'混合':p.sub?'纯订阅':'纯内购';
+  h+=rowHtml(n,p.sub,[],'运营','-',false,'iap_'+IAP_PKG+'_'+i,false,'',{subName:subName,type:type});});
  return h;}
 function build(m){if(m==='iap'){BUILD_MODE='iap';STATS={};return buildIap();}var h=hd,op=!!m;BUILD_MODE=m;STATS={};
 if(op)MYS[m].forEach(function(x,i){h+=rowHtml(esc(x.name),x.sub,x.items,x.who,x.time,true,m+'_my_'+x.time+'_'+i,true);});
@@ -639,7 +645,7 @@ function iapList(){document.getElementById('iapList').innerHTML=Object.keys(IAP)
 tabs.forEach(function(t){t.onclick=function(e){tabs.forEach(function(x){x.classList.remove('on')});t.classList.add('on');var m=modeOf(t.textContent);
  document.getElementById('addBtn').style.display=m==='iap'?'none':'';
  document.getElementById('tbl').innerHTML=build(m);
- if(m==='iap'){var r=t.getBoundingClientRect(),pr=t.offsetParent.getBoundingClientRect();iapDD.style.left=(t.offsetLeft)+'px';iapDD.style.top=(t.offsetTop+t.offsetHeight)+'px';iapList();iapDD.classList.toggle('open');e.stopPropagation();}
+ if(m==='iap'){if(iapDD.contains(e.target))return;iapList();iapDD.classList.toggle('open');e.stopPropagation();}
  else iapDD.classList.remove('open');};});
 iapDD.onclick=function(e){var it=e.target.closest('.dd-it');if(!it)return;IAP_PKG=it.dataset.v;document.getElementById('iapPkg').textContent=IAP_PKG;iapDD.classList.remove('open');document.getElementById('tbl').innerHTML=build('iap');e.stopPropagation();};
 document.addEventListener('click',function(e){if(!iapDD.contains(e.target))iapDD.classList.remove('open');});
