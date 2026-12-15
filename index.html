@@ -981,6 +981,8 @@ document.getElementById('pdClose').onclick=function(){pdOpen(false);};
 var _sp=showPage;showPage=function(v){_sp(v);pdBtn.style.display=v==='dash'?'flex':'none';if(v!=='dash')pdOpen(false);};
 document.querySelectorAll('.sub[data-view]').forEach(function(x){x.onclick=function(){showPage(x.dataset.view);};});
 document.querySelectorAll('#dtabs span').forEach(function(t){t.addEventListener('click',function(){var on=t.textContent==='充值模版数据';pdBtn.style.display=on?'flex':'none';if(!on)pdOpen(false);});});
+
+showPage('dash');
 </script>
 </body>
 </html>
