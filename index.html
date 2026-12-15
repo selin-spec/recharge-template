@@ -333,7 +333,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 
 <div class="main">
 <div id="tplView">
-  <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span><span class="iap" id="iapTab">小程序IAP <em id="iapPkg" style="font-style:normal">HitDrama</em> ⌄<div class="dd iapdd" id="iapDD"><div class="dd-list" id="iapList"></div></div></span></div>
+  <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span></div>
   <div class="form">
     <label>模版名称</label>
     <div class="inp" style="width:106px;margin-left:9px">模版名称</div>
@@ -705,9 +705,9 @@ tabs.forEach(function(t){t.onclick=function(e){tabs.forEach(function(x){x.classL
  document.getElementById('addBtn').style.display=m==='iap'?'none':'';
  document.getElementById('tbl').innerHTML=build(m);
  if(m==='iap'){if(iapDD.contains(e.target))return;iapList();iapDD.classList.toggle('open');e.stopPropagation();}
- else iapDD.classList.remove('open');};});
-iapDD.onclick=function(e){var it=e.target.closest('.dd-it');if(!it)return;IAP_PKG=it.dataset.v;document.getElementById('iapPkg').textContent=IAP_PKG;iapDD.classList.remove('open');document.getElementById('tbl').innerHTML=build('iap');e.stopPropagation();};
-document.addEventListener('click',function(e){if(!iapDD.contains(e.target))iapDD.classList.remove('open');});
+ else if(iapDD)iapDD.classList.remove('open');};});
+if(iapDD)iapDD.onclick=function(e){var it=e.target.closest('.dd-it');if(!it)return;IAP_PKG=it.dataset.v;document.getElementById('iapPkg').textContent=IAP_PKG;iapDD.classList.remove('open');document.getElementById('tbl').innerHTML=build('iap');e.stopPropagation();};
+if(iapDD)document.addEventListener('click',function(e){if(!iapDD.contains(e.target))iapDD.classList.remove('open');});
 
 /* ===== 投放数据看板 ===== */
 var CATS=[['kalos','Kalos包'],['app','网文APP'],['wx','网文H5'],['dj','短剧H5'],['iap:HitDrama','HitDrama'],['iap:DramaCatch','DramaCatch'],['iap:ReelLuxe','ReelLuxe']];
