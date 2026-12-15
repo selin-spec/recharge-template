@@ -523,7 +523,7 @@ var rows=[
 ["lyr-高冲模板-9.99起-24.99周卡-副本2-副本2-副本0","24.99vip订阅周卡","9.99($) 700coin 赠 0bonus 赠送比例 0%；19.99($) ...","developer","2026-08-17 02:35:49"],
 ["lyr-高冲模板-9.99起-24.99周卡-副本2-副本2","24.99vip订阅周卡","9.99($) 700coin 赠 0bonus 赠送比例 0%；19.99($) ...","张云蕾","2026-07-24 18:45:37"]
 ];
-var hd='<div class="tr th"><div class="td c1">模板名称</div><div class="td cn">模板类型</div><div class="td c2">档位</div><div class="td cn w">绑定link数量</div><div class="td cn">充值人数</div><div class="td cn">总订单数</div><div class="td cn w">总充值金额</div><div class="td cn">ARPPU</div><div class="td cn">订阅占比</div><div class="td c3">创建人</div><div class="td c4">创建时间</div><div class="td c5" style="display:block;padding-left:8px">操作</div></div>';
+var hd='<div class="tr th"><div class="td c1">模板名称</div><div class="td cn">模板类型</div><div class="td c2">档位</div><div class="td cn w">绑定link数量</div><div class="td cn">充值人数</div><div class="td cn">总订单数</div><div class="td cn w">总充值金额</div><div class="td cn">ARPPU</div><div class="td cn w">订阅金额占比</div><div class="td c3">创建人</div><div class="td c4">创建时间</div><div class="td c5" style="display:block;padding-left:8px">操作</div></div>';
 var FULL={"模版1":["119.99($) 8400coin 赠 1000bonus 赠送比例 12%","99.99($) 7000coin 赠 500bonus 赠送比例 8%","79.99($) 5600coin 赠 200bonus 赠送比例 4%","59.99($) 4200coin 赠 100bonus 赠送比例 3%","49.99($) 3500coin 赠 50bonus 赠送比例 2%","0.99($) 70coin 赠 1bonus 赠送比例 2%"]};
 var MYS={dj:JSON.parse(localStorage.getItem('dj_h5_tpl')||'[]'),wx:JSON.parse(localStorage.getItem('wx_h5_tpl')||'[]')};
 var STATS={};
@@ -552,7 +552,7 @@ function rowHtml(name,sub,items,who,time,edit,key,empty,disp,iap){
  var tip=iap?'订阅模板：'+iap.subName:'订阅模版: '+(sub||'无')+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):' 无');
  var tx=iap?'订阅模板：'+iap.subName:'订阅模版: '+(sub||'无')+'<br>常规区域: '+(disp||items.join('；')||'无');
  return '<div class="tr"><div class="td c1">'+name+'</div><div class="td cn">'+st.type+'</div><div class="td c2"><span class="tx">'+tx+'</span><div class="tip">'+tip+'</div></div>'+
-  '<div class="td cn w">'+st.links+'</div><div class="td cn">'+st.ppl+'</div><div class="td cn">'+st.ord+'</div><div class="td cn w">'+st.amt.toFixed(2)+'</div><div class="td cn">'+st.arppu.toFixed(2)+'</div><div class="td cn">'+(st.subRatio*100).toFixed(1)+'%</div>'+
+  '<div class="td cn w">'+st.links+'</div><div class="td cn">'+st.ppl+'</div><div class="td cn">'+st.ord+'</div><div class="td cn w">'+st.amt.toFixed(2)+'</div><div class="td cn">'+st.arppu.toFixed(2)+'</div><div class="td cn w">'+(st.subRatio*100).toFixed(1)+'%</div>'+
   '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px">'+(iap?'':'<i class="v" data-k="'+key+'">查看</i><i class="y">复制</i>')+(edit&&!iap?'<i class="u">编辑</i>':'')+'<i class="g" data-k="'+key+'">充值详情</i></div></div>';
 }
 function showDetail(key){
