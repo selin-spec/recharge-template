@@ -275,6 +275,12 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .dtbl{margin-top:14px;border:1px solid #eef0f3;border-radius:6px;overflow:hidden}
 .dtbl .td{flex:1 1 0}.dtbl .td.dn{flex:2.4 1 0}.dtbl .td.dop{flex:none;width:96px}
 .dtbl .tr:last-child{border-bottom:0}
+.sth{cursor:pointer;user-select:none;display:flex;align-items:center}
+.si{display:inline-flex;flex-direction:column;gap:2px;margin-left:5px}
+.si i{width:0;height:0;border:3.5px solid transparent}
+.si i.up{border-bottom:4px solid #c0c4cc;border-top:0}
+.si i.dn{border-top:4px solid #c0c4cc;border-bottom:0}
+.si i.up.on{border-bottom-color:#2b6ef2}.si i.dn.on{border-top-color:#2b6ef2}
 .dempty{padding:40px 0;text-align:center;color:#8a8f99;font-size:10.5px}
 .dsum{font-size:9.5px;color:#8a8f99;margin-top:8px}
 .nm{display:flex;align-items:center;font-size:11px;margin-top:0}
@@ -725,18 +731,23 @@ function setQuick(q){var t=new Date(),f=new Date();if(q==1){t.setDate(t.getDate(
  document.getElementById('fFrom').value=ymd(f);document.getElementById('fTo').value=ymd(t);
  document.querySelectorAll('.qk').forEach(function(x){x.classList.toggle('on',x.dataset.q==q);});}
 function dayCount(){var f=new Date(DF.from),t=new Date(DF.to);var n=Math.round((t-f)/864e5)+1;return n>0?n:0;}
+var SORT={k:null,dir:-1};
+var DCOLS=[['type','模板类型'],['links','绑定link数量'],['ppl','充值人数'],['ord','总订单数'],['amt','总充值金额'],['arppu','ARPPU'],['subRatio','订阅金额占比']];
+function sortIco(k){var on=SORT.k===k;return '<span class="si"><i class="up'+(on&&SORT.dir===1?' on':'')+'"></i><i class="dn'+(on&&SORT.dir===-1?' on':'')+'"></i></span>';}
 function renderDash(){
  var days=dayCount(),list=catRecs(DF.cat).filter(function(r){return (!DF.name||r.name.indexOf(DF.name)>=0)&&(!DF.who||r.who===DF.who);});
- var h='<div class="tr th"><div class="td dn">模板名称</div><div class="td">模板类型</div><div class="td">绑定link数量</div><div class="td">充值人数</div><div class="td">总订单数</div><div class="td">总充值金额</div><div class="td">ARPPU</div><div class="td">订阅金额占比</div><div class="td dop">操作</div></div>';
- var sum={ppl:0,ord:0,amt:0};
- list.forEach(function(r){
-  var k='d|'+r.key+'|'+DF.from+'|'+DF.to,st=statsOf(k,r.sub,r.items,r.empty||!days,r.pfx,days);if(r.type)st.type=r.type;
-  STATS[k]={name:r.name,st:st,sub:r.sub,items:r.items};sum.ppl+=st.ppl;sum.ord+=st.ord;sum.amt+=st.amt;
+ var h='<div class="tr th"><div class="td dn">模板名称</div>'+DCOLS.map(function(c){return '<div class="td sth" data-s="'+c[0]+'">'+c[1]+sortIco(c[0])+'</div>';}).join('')+'<div class="td dop">操作</div></div>';
+ var rs=list.map(function(r){var k='d|'+r.key+'|'+DF.from+'|'+DF.to,st=statsOf(k,r.sub,r.items,r.empty||!days,r.pfx,days);if(r.type)st.type=r.type;
+  STATS[k]={name:r.name,st:st,sub:r.sub,items:r.items};return {r:r,k:k,st:st};});
+ if(SORT.k){var TO={'纯内购':0,'纯订阅':1,'混合':2};rs.sort(function(a,b){var x=a.st[SORT.k],y=b.st[SORT.k];if(SORT.k==='type'){x=TO[x];y=TO[y];}return (x-y)*SORT.dir;});}
+ rs.forEach(function(o){var r=o.r,st=o.st,k=o.k;
   h+='<div class="tr"><div class="td dn" title="'+r.name.replace(/"/g,'&quot;')+'">'+r.name+'</div><div class="td">'+st.type+'</div><div class="td">'+st.links+'</div><div class="td">'+st.ppl+'</div><div class="td">'+st.ord+'</div><div class="td">'+st.amt.toFixed(2)+'</div><div class="td">'+st.arppu.toFixed(2)+'</div><div class="td">'+(st.subRatio*100).toFixed(1)+'%</div><div class="td dop c5"><i class="g" data-k="'+k+'">充值详情</i></div></div>';});
  if(!list.length)h+='<div class="dempty">暂无数据</div>';
  document.getElementById('dtbl').innerHTML=h;
  document.getElementById('dsum').textContent='共 '+list.length+' 条 · 统计时间 '+DF.from+' 至 '+DF.to;
 }
+document.getElementById('dtbl').addEventListener('click',function(e){var t=e.target.closest('.sth');if(!t)return;var k=t.dataset.s;
+ if(SORT.k===k)SORT.dir=-SORT.dir;else{SORT.k=k;SORT.dir=-1;}renderDash();});
 function fillWho(){var ws=[];catRecs(DF.cat).forEach(function(r){if(ws.indexOf(r.who)<0)ws.push(r.who);});
  document.getElementById('fWhoL').innerHTML=['全部'].concat(ws).map(function(w){var v=w==='全部'?'':w;return '<div class="dd-it'+(v===TMP.who?' sel':'')+'" data-v="'+v+'"><span>'+w+'</span><span></span></div>';}).join('');}
 function fillCat(){var h='';CATS.forEach(function(c,i){if(i===4)h+='<div class="dd-grp">小程序IAP</div>';
