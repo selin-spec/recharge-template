@@ -44,7 +44,7 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .tr.th{height:48px;background:#f7f8fa;border:0;font-weight:600;font-size:9.5px;margin-top:0}
 .td{padding-left:8px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:19px}
 .tr .td{min-width:0}
-.c1{flex:1.1 1 0}.c2{flex:1.3 1 0;padding-right:12px}.c3{flex:none;width:70px}.c4{flex:none;width:122px}.c5{flex:none;width:176px;display:flex;gap:8px}
+.c1{flex:1.1 1 0}.c2{flex:1.3 1 0;padding-right:12px}.c3{flex:none;width:70px}.c4{flex:none;width:122px}.c5{flex:none;width:232px;display:flex;gap:8px}
 .cn{flex:none;width:64px}.cn.w{width:76px}
 .tr:not(.th):hover{background:#f5f7fa}
 .c2{overflow:visible!important;position:relative;text-overflow:clip!important}
@@ -56,6 +56,13 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 .c5 i{font-style:normal;color:#fff;height:23px;line-height:23px;width:46px;text-align:center;border-radius:4px;font-size:10px;font-weight:600}
 .y{background:#f9b200}.u{background:#1f6bf0}
 .c5 i.g{background:#13c25c;width:58px;cursor:pointer}
+.c5 i.v{background:#909399;cursor:pointer}
+.tabs span.iap{position:relative}
+.iapdd{position:absolute;z-index:15;width:180px;padding:0}
+.iapdd .dd-list{top:2px}
+.vw{padding:16px 24px 26px;font-size:11px;line-height:22px}
+.vw .vr{display:flex;margin-bottom:6px}.vw .vr>b{flex:none;width:80px;color:#606266;font-weight:600}
+.vw .vr>div{flex:1}
 .mask3{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .dt{padding:6px 20px 24px}
 .dt .td{flex:1 1 0}.dt .td.d1{flex:1.8 1 0}
@@ -284,7 +291,8 @@ body{zoom:1.227;min-width:930px;font-family:-apple-system,"PingFang SC","Helveti
 </div>
 
 <div class="main">
-  <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span></div>
+  <div class="tabs"><span class="on">Kalos包</span><span>网文APP</span><span>网文H5</span><span>短剧H5</span><span class="iap" id="iapTab">小程序IAP <em id="iapPkg" style="font-style:normal">HitDrama</em> ⌄</span></div>
+  <div class="dd iapdd" id="iapDD"><div class="dd-list" id="iapList"></div></div>
   <div class="form">
     <label>模版名称</label>
     <div class="inp" style="width:106px;margin-left:9px">模版名称</div>
@@ -357,7 +365,7 @@ var CFG={
 var MODE='dj';
 var mask=document.getElementById('mask');
 function curTab(){return document.querySelector('.tabs span.on').textContent;}
-function modeOf(t){return t==='短剧H5'?'dj':t==='网文H5'?'wx':null;}
+function modeOf(t){return t==='短剧H5'?'dj':t==='网文H5'?'wx':t.indexOf('小程序IAP')===0?'iap':null;}
 document.getElementById('addBtn').onclick=function(){
  var m=modeOf(curTab());if(!m)return;
  MODE=m;buildSub();
@@ -521,11 +529,11 @@ function seed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCod
 var KIND={'日卡':'day','三日卡':'3day','周卡':'week','月卡':'month','年卡':'year'};
 function tiersOf(sub,items){
  var t=[];
- (sub||'').split('、').forEach(function(x){var m=x.match(/^([\d.]+)vip订阅(\S*?卡)(首冲优惠)?/);if(!m)return;
+ (sub||'').split('、').forEach(function(x){var m=x.match(/^([\d.]+)vip订阅(\S*?卡)(首冲优惠|\(首周\d折\))?/);if(!m)return;
   t.push({id:(MODEKEY())+'.subscribeby'+(KIND[m[2]]||'week')+(m[3]?'.first':'')+'.'+m[1].replace('.',''),type:'订阅充值',price:m[1]});});
  items.forEach(function(x){var m=x.match(/^([\d.]+)\(\$\)\s*(\d+)coin/);if(!m)return;t.push({id:MODEKEY()+'.'+m[2],type:'单次充值',price:m[1]});});
  return t;}
-function MODEKEY(){return BUILD_MODE==='wx'?'novelh5':'dramah5';}
+function MODEKEY(){return BUILD_MODE==='wx'?'novelh5':BUILD_MODE==='iap'?IAP_PKG.toLowerCase():'dramah5';}
 var BUILD_MODE=null;
 function statsOf(key,sub,items,empty){
  var tiers=tiersOf(sub,items),r=seed(key),tot={ppl:0,ord:0,amt:0,subAmt:0};
@@ -537,12 +545,12 @@ function statsOf(key,sub,items,empty){
  var ppl=empty?0:Math.max(Math.round(tot.ppl*0.9),Math.max.apply(null,tiers.map(function(t){return t.ppl}).concat([0])));
  return {tiers:tiers,type:hasS&&hasR?'混合':hasS?'纯订阅':'纯内购',links:empty?0:Math.floor(r()*18)+1,ppl:ppl,ord:tot.ord,amt:tot.amt,
   arppu:ppl?tot.amt/ppl:0,subRatio:tot.amt?tot.subAmt/tot.amt:0};}
-function rowHtml(name,sub,items,who,time,edit,key,empty,disp){
- var st=statsOf(key,sub,items,empty);STATS[key]={name:name,st:st};
+function rowHtml(name,sub,items,who,time,edit,key,empty,disp,iap){
+ var st=statsOf(key,sub,items,empty);STATS[key]={name:name,st:st,sub:sub,items:items,disp:disp};
  var tip='订阅模版: '+(sub||'无')+'<br>常规区域:'+(items.length?'<br>'+items.join('<br>'):' 无');
  return '<div class="tr"><div class="td c1">'+name+'</div><div class="td cn">'+st.type+'</div><div class="td c2"><span class="tx">订阅模版: '+(sub||'无')+'<br>常规区域: '+(disp||items.join('；')||'无')+'</span><div class="tip">'+tip+'</div></div>'+
   '<div class="td cn w">'+st.links+'</div><div class="td cn">'+st.ppl+'</div><div class="td cn">'+st.ord+'</div><div class="td cn w">'+st.amt.toFixed(2)+'</div><div class="td cn">'+st.arppu.toFixed(2)+'</div><div class="td cn">'+(st.subRatio*100).toFixed(1)+'%</div>'+
-  '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px"><i class="y">复制</i>'+(edit?'<i class="u">编辑</i>':'')+'<i class="g" data-k="'+key+'">充值详情</i></div></div>';
+  '<div class="td c3">'+who+'</div><div class="td c4">'+time+'</div><div class="td c5" style="padding-left:8px">'+(iap?'':'<i class="v" data-k="'+key+'">查看</i><i class="y">复制</i>')+(edit&&!iap?'<i class="u">编辑</i>':'')+'<i class="g" data-k="'+key+'">充值详情</i></div></div>';
 }
 function showDetail(key){
  var d=STATS[key];if(!d)return;var st=d.st;
@@ -552,9 +560,36 @@ function showDetail(key){
  if(!st.tiers.length)h+='<div class="tr"><div class="td" style="text-align:center;color:#8a8f99">暂无数据</div></div>';
  document.getElementById('dBody').innerHTML=h;document.getElementById('mask3').style.display='block';
 }
-document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.c5 i.g');if(g)showDetail(g.dataset.k);});
+function showView(key){
+ var d=STATS[key];if(!d)return;
+ document.getElementById('dTitle').textContent='查看模版 - '+d.name.replace(/<[^>]+>/g,'');
+ var subs=(d.sub||'').split('、').filter(Boolean);
+ document.getElementById('dBody').innerHTML='<div class="vw"><div class="vr"><b>模版名称:</b><div>'+d.name+'</div></div><div class="vr"><b>模板类型:</b><div>'+d.st.type+'</div></div><div class="vr"><b>订阅区域:</b><div>'+(subs.length?subs.join('<br>'):'无')+'</div></div><div class="vr"><b>常规区域:</b><div>'+(d.items.length?d.items.join('<br>'):(d.disp||'无'))+'</div></div></div>';
+ document.getElementById('mask3').style.display='block';
+}
+document.addEventListener('click',function(e){if(!e.target.closest)return;var g=e.target.closest('.c5 i.g');if(g)showDetail(g.dataset.k);var v=e.target.closest('.c5 i.v');if(v)showView(v.dataset.k);});
 function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
-function build(m){var h=hd,op=!!m;BUILD_MODE=m;STATS={};
+var IAP={
+ HitDrama:['HitDrama_周21.99+月49.99订阅+豆默认模版','HitDrama_周19.99+月49.99订阅+豆默认模版','HitDrama_纯订阅','HitDrama_周订阅+豆模版','HitDrama_周+年纯订阅模版','HitDrama_周24.99+月49.99订阅+豆默认模版','test不要选'],
+ DramaCatch:['DramaCatch_周19.99+月49.99订阅+豆默认模版','DramaCatch_周24.99+月49.99订阅+豆默认模版','DramaCatch_周21.99+月49.99订阅+豆默认模版','DramaCatch_周29.99+月59.99订阅（首周7折）+豆默认模版','DramaCatch_周29.99+月49.99订阅（首周5折）+豆默认模版','DramaCatch_周39.99+月49.99订阅（首周3折）+豆默认模版','DramaCatch_默认模版（首周5折）'],
+ ReelLuxe:['ReelLuxe_周19.99+月49.99订阅+豆默认模版','ReelLuxe_周21.99+月49.99订阅+豆默认模版','ReelLuxe_周24.99+月49.99订阅+豆默认模版','ReelLuxe_周39.99+月49.99订阅（首周3折）+豆默认模版','ReelLuxe_周29.99+月49.99订阅（首周5折）+豆默认模版','ReelLuxe_周39.99+月59.99订阅（首周4折）+豆默认模版','ReelLuxe_周29.99+月59.99订阅（首周7折）+豆默认模版']};
+var IAP_PKG='HitDrama',BEANS=['19.99','29.99','39.99','49.99','59.99','99.99','199.99'];
+function iapParse(n){
+ var body=n.replace(/^[^_]*_/,''),sub=[],fw=(body.match(/首周(\d)折/)||[])[1],fwt=fw?'(首周'+fw+'折)':'';
+ var b2=body.replace(/首周\d折/g,''),w=b2.match(/周([\d.]+)/),mo=b2.match(/月([\d.]+)/);
+ var hasW=/周/.test(b2)||!!fw||/^纯订阅$/.test(body),hasY=/年/.test(b2);
+ if(hasW)sub.push((w?w[1]:'19.99')+'vip订阅周卡'+fwt);
+ if(mo)sub.push(mo[1]+'vip订阅月卡');
+ if(hasY)sub.push('199.99vip订阅年卡');
+ var beans=/豆/.test(body)||/默认模版/.test(body)||!sub.length;
+ if(/纯订阅/.test(body))beans=false;
+ var items=beans?BEANS.map(function(p){return p+'($) '+coinOf(p)+'coin 赠 0bonus 赠送比例 0%'}):[];
+ return {sub:sub.join('、'),items:items,disp:beans?'豆默认模版':''};
+}
+function buildIap(){var h=hd;
+ IAP[IAP_PKG].forEach(function(n,i){var p=iapParse(n);h+=rowHtml(n,p.sub,p.items,'运营','-',false,'iap_'+IAP_PKG+'_'+i,false,p.disp,true);});
+ return h;}
+function build(m){if(m==='iap'){BUILD_MODE='iap';STATS={};return buildIap();}var h=hd,op=!!m;BUILD_MODE=m;STATS={};
 if(op)MYS[m].forEach(function(x,i){h+=rowHtml(esc(x.name),x.sub,x.items,x.who,x.time,true,m+'_my_'+x.time+'_'+i,true);});
 rows.forEach(function(r,idx){
 var ops=op&&idx<5,who=ops?'运营':r[3];
@@ -599,7 +634,15 @@ document.getElementById('submitBtn').onclick=function(){
  document.getElementById('tbl').innerHTML=build(MODE);
 };
 var tabs=document.querySelectorAll('.tabs span');
-tabs.forEach(function(t){t.onclick=function(){tabs.forEach(function(x){x.classList.remove('on')});t.classList.add('on');document.getElementById('tbl').innerHTML=build(modeOf(t.textContent));};});
+var iapDD=document.getElementById('iapDD'),iapTab=document.getElementById('iapTab');
+function iapList(){document.getElementById('iapList').innerHTML=Object.keys(IAP).map(function(k){return '<div class="dd-it'+(k===IAP_PKG?' sel':'')+'" data-v="'+k+'"><span>'+k+'</span><span></span></div>';}).join('');}
+tabs.forEach(function(t){t.onclick=function(e){tabs.forEach(function(x){x.classList.remove('on')});t.classList.add('on');var m=modeOf(t.textContent);
+ document.getElementById('addBtn').style.display=m==='iap'?'none':'';
+ document.getElementById('tbl').innerHTML=build(m);
+ if(m==='iap'){var r=t.getBoundingClientRect(),pr=t.offsetParent.getBoundingClientRect();iapDD.style.left=(t.offsetLeft)+'px';iapDD.style.top=(t.offsetTop+t.offsetHeight)+'px';iapList();iapDD.classList.toggle('open');e.stopPropagation();}
+ else iapDD.classList.remove('open');};});
+iapDD.onclick=function(e){var it=e.target.closest('.dd-it');if(!it)return;IAP_PKG=it.dataset.v;document.getElementById('iapPkg').textContent=IAP_PKG;iapDD.classList.remove('open');document.getElementById('tbl').innerHTML=build('iap');e.stopPropagation();};
+document.addEventListener('click',function(e){if(!iapDD.contains(e.target))iapDD.classList.remove('open');});
 </script>
 </body>
 </html>
