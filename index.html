@@ -372,6 +372,7 @@ body.pd-open .mask3{right:360px}
   <div class="mi"><span class="ic"></span>排名统计</div>
   <div class="mi open"><span class="ic"></span>统计报表<span class="ar"></span></div>
   <div class="sub" data-view="dash">投放数据看板</div>
+  <div class="sub" id="goPt" style="cursor:pointer">付费趋势(by充值模版)</div>
   <div class="mi"><span class="ic"></span>投放提成</div>
   <div class="mi"><span class="ic"></span>结算统计<span class="ar"></span></div>
   <div class="mi open"><span class="ic"></span>投放配置<span class="ar"></span></div>
@@ -989,7 +990,8 @@ var _sp=showPage;showPage=function(v){_sp(v);pdBtn.style.display=v==='dash'?'fle
 document.querySelectorAll('.sub[data-view]').forEach(function(x){x.onclick=function(){showPage(x.dataset.view);};});
 document.querySelectorAll('#dtabs span').forEach(function(t){t.addEventListener('click',function(){var on=t.textContent==='充值模版数据';pdBtn.style.display=on?'flex':'none';if(!on)pdOpen(false);});});
 
-showPage('dash');
+document.getElementById('goPt').onclick=function(){location.href='paytrend.html?v=5';};
+showPage(/[?&]view=tpl/.test(location.search)?'tpl':'dash');
 </script>
 </body>
 </html>
