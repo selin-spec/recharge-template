@@ -41,3 +41,10 @@ body.pd-open .main-container{margin-right:440px!important}
 .el-drawer__wrapper .el-drawer{width:30%!important;min-width:420px}
 
 :root,body{--theme-color:#1a73e8;--theme-gradient:linear-gradient(72.47deg, rgb(26, 115, 232) 22.16%, rgba(26, 115, 232, .7) 76.47%)}
+#pdPanel .pe{display:none;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid #eef0f3;background:#fafbfc}
+body.pd-can #pdPanel .pe{display:flex}
+#pdPanel .pbt{height:26px;line-height:24px;padding:0 12px;border:1px solid #dcdfe6;border-radius:4px;font-size:12px;cursor:pointer;background:#fff;color:#1f2329}
+#pdPanel .pbt.on{background:#2b6ef2;border-color:#2b6ef2;color:#fff}
+#pdPanel .ptip{font-size:12px;color:#8a8f99;margin-left:auto}
+body.pd-edit #pdPanel .pi .tt,body.pd-edit #pdPanel .pi ul{outline:1px dashed #b3c8f5;outline-offset:2px;border-radius:3px;cursor:text;min-height:14px}
+body.pd-edit #pdPanel .pi .tt:focus,body.pd-edit #pdPanel .pi ul:focus{outline:1.5px solid #2b6ef2;background:#fff}
