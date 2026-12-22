@@ -48,3 +48,4 @@ body.pd-can #pdPanel .pe{display:flex}
 #pdPanel .ptip{font-size:12px;color:#8a8f99;margin-left:auto}
 body.pd-edit #pdPanel .pi .tt,body.pd-edit #pdPanel .pi ul{outline:1px dashed #b3c8f5;outline-offset:2px;border-radius:3px;cursor:text;min-height:14px}
 body.pd-edit #pdPanel .pi .tt:focus,body.pd-edit #pdPanel .pi ul:focus{outline:1.5px solid #2b6ef2;background:#fff}
+#pdBtn{z-index:3100!important}#pdPanel{z-index:3050!important}#pdSvg{z-index:3060!important}
