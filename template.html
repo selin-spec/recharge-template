@@ -2382,16 +2382,18 @@ var CFG={
   bonusLabel:'赠送 bonus',bonusPh:'请输入非负整数',bonusErr:'请输入非负整数',cu:'coin',bu:'bonus',
   gears:[[2000,19.99,236],[3000,29.99,238],[4000,39.99,240],[5000,49.99,242],[6000,59.99,244],[10000,99.99,246],[20000,199.99,248]].map(function(a){return G(a[1],a[0],'充值 '+String(a[0]).replace(/\B(?=(\d{3})+$)/g,',')+' 金币 · $'+a[1]+' · '+a[0]+' coin · ID '+a[2],a[2]);})}};
 Object.keys(CFG).forEach(function(k){CFG[k].gears.forEach(function(g,i){g.key=String(i);if(!g.label)g.label='$'+g.price+' · '+g.coin+' '+(k==='bookH5'?'书币':'coin');});});
-var RETAIN_TIP='退出挽留弹窗将在用户退出付费墙时出现。<br><b>价格规则</b><br>1. 退出挽留与首订优惠可单独配置；同时配置时，退出挽留价格须低于首订优惠价格。<br>2. 弹窗价格：只配退出挽留，取所选的退出挽留价格；只配首订优惠，取所选的首订优惠价格；两者都配置，取退出挽留价格；两者都不配置，不出现退出挽留弹窗。<br><b>展示规则</b><br>1. 首订优惠和退出挽留弹窗各自记录“已购”。用户在没有有效 VIP 时再次买入，开启新周期，两个“已购”标记清零，重新获得资格。<br>2. 以下两种情况不重置：VIP 有效期内再次买入；VIP 到期后没有再次买入（沿用上一周期状态）。<br>3. 两种优惠都未购买：首订优惠和退出挽留弹窗都展示。<br>4. 已购首订优惠：首订优惠不展示；VIP 在期时退出挽留弹窗不展示，VIP 过期后展示。<br>5. 已购退出挽留：退出挽留弹窗不展示；VIP 在期时首订优惠不展示，VIP 过期后展示。<br>6. 两种优惠都已购买：都不展示。';
+var RETAIN_TIP='退出挽留弹窗将在用户退出付费墙时出现。<br><b>价格规则</b><br>1. 退出挽留与首订优惠各自独立配置，互不依赖；同时配置时，退出挽留价格须低于首订优惠价格。<br>2. 弹窗价格：只配退出挽留，取所选的退出挽留价格；只配首订优惠，取所选的首订优惠价格；两者都配置，取退出挽留价格；两者都不配置，不出现退出挽留弹窗。<br><b>展示规则</b><br>1. 首订优惠和退出挽留弹窗各自记录“已购”。用户在没有有效 VIP 时再次买入，开启新周期，两个“已购”标记清零，重新获得资格。<br>2. 以下两种情况不重置：VIP 有效期内再次买入；VIP 到期后没有再次买入（沿用上一周期状态）。<br>3. 两种优惠都未购买：首订优惠和退出挽留弹窗都展示。<br>4. 已购首订优惠：首订优惠不展示；VIP 在期时退出挽留弹窗不展示，VIP 过期后展示。<br>5. 已购退出挽留：退出挽留弹窗不展示；VIP 在期时首订优惠不展示，VIP 过期后展示。<br>6. 两种优惠都已购买：都不展示。';
 function p2(n){return '$'+num(n);}
 function allowedWeek(C,offer){return offer?(C.weekMap[offer]||[]):C.weekNo;}
-function retainOpts(C,c){
- var weeks=c.week?[String(c.week)]:Object.keys(C.retainPairs||C.retainByWeek),out=[];
- weeks.forEach(function(w){
-  if(C.retainPairs)(C.retainPairs[w]||[]).forEach(function(p){if(!c.offer||+c.offer===p[0])out.push(p[1]);});
-  else(C.retainByWeek[w]||[]).forEach(function(r){if(!c.offer||r<+c.offer)out.push(r);});});
- return out.filter(function(x,i){return out.indexOf(x)===i;}).sort(function(a,b){return a-b;});
+function retainPairs(C){
+ var out=[];
+ if(C.retainPairs)Object.keys(C.retainPairs).forEach(function(w){C.retainPairs[w].forEach(function(p){out.push([p[1],+w]);});});
+ else Object.keys(C.retainByWeek).forEach(function(w){C.retainByWeek[w].forEach(function(r){out.push([r,+w]);});});
+ out=out.filter(function(x,i){return out.findIndex(function(y){return y[0]===x[0]&&y[1]===x[1];})===i;});
+ return out.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
 }
+function retainOpts(C,c){return retainPairs(C).filter(function(p){return !c.offer||p[0]<+c.offer;});}
+function retainOptList(a){return a.map(function(p){return {v:p[0]+'|'+p[1],t:'首订 $'+p[0]+' · 续订 $'+p[1]};});}
 function optList(a){return a.map(function(x){return {v:String(x),t:'$'+x};});}
 
 /* 把旧数据（接口名字符串）还原成 cfg / regs */
@@ -2409,10 +2411,11 @@ function regsOf(r){
 }
 function subText(kind,c){
  var v=kind==='videoH5'?'VIP ':'',a=[];
- if(c.week)a.push(v+'周卡'+(c.offer?' · 首订 '+p2(c.offer)+' · 续订 '+p2(c.week):' · '+p2(c.week))+(c.retain?' · 退出挽留 '+p2(c.retain):''));
- else if(c.offer||c.retain)a.push(v+'周卡'+(c.offer?' · 首订 '+p2(c.offer):'')+(c.retain?' · 退出挽留 '+p2(c.retain):''));
+ if(c.week)a.push(v+'周卡'+(c.offer?' · 首订 '+p2(c.offer)+' · 续订 '+p2(c.week):' · '+p2(c.week)));
+ else if(c.offer)a.push(v+'周卡 · 首订 '+p2(c.offer));
  if(c.month)a.push(v+'月卡 · '+p2(c.month));
  if(c.year)a.push(v+'年卡 · '+p2(c.year));
+ if(c.retain)a.push(v+'退出挽留 · 首订 '+p2(c.retain)+(c.retainRenew?' · 续订 '+p2(c.retainRenew):''));
  return a.join('、')||'无';
 }
 function regText(kind,regs){
@@ -2438,7 +2441,7 @@ function bookPhone(c,regs,id,only){
 }
 function retainPop(c){
  var r=p2(c.retain||c.offer);
- return '<div class="retain-pop" style="position:absolute;inset:0;z-index:20;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit"><span style="position:absolute;top:56px;right:20px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);text-align:center;line-height:30px;font-size:18px">×</span><div style="font-size:24px;font-weight:700;color:#f5dca0;margin-bottom:18px">Weekly VIP</div><div style="width:84%;border-radius:12px;background:linear-gradient(180deg,#fbe3a6,#e9b865);padding:18px 0 26px;text-align:center;color:#5a3a16;border-bottom:34px solid #7a4b1e;box-sizing:border-box"><div style="font-size:12px;margin-bottom:14px;opacity:.85">Flash Sale</div><div style="font-size:40px;font-weight:800">'+r+'</div></div><div style="width:84%;margin-top:-18px;border-radius:30px;background:linear-gradient(180deg,#fff0c4,#f0b95b);color:#5a3a16;text-align:center;padding:10px 0;box-sizing:border-box"><div style="font-size:18px;font-weight:700">Subscribe Now</div><div style="font-size:10px;margin-top:2px">'+r+'/week for the first 1 week'+(c.week?', then '+p2(c.week)+'/week':'')+'</div></div><div style="width:84%;font-size:10px;color:#bbb;margin-top:10px">Auto-renew, Cancel anytime</div></div>';
+ return '<div class="retain-pop" style="position:absolute;inset:0;z-index:20;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit"><span style="position:absolute;top:56px;right:20px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);text-align:center;line-height:30px;font-size:18px">×</span><div style="font-size:24px;font-weight:700;color:#f5dca0;margin-bottom:18px">Weekly VIP</div><div style="width:84%;border-radius:12px;background:linear-gradient(180deg,#fbe3a6,#e9b865);padding:18px 0 26px;text-align:center;color:#5a3a16;border-bottom:34px solid #7a4b1e;box-sizing:border-box"><div style="font-size:12px;margin-bottom:14px;opacity:.85">Flash Sale</div><div style="font-size:40px;font-weight:800">'+r+'</div></div><div style="width:84%;margin-top:-18px;border-radius:30px;background:linear-gradient(180deg,#fff0c4,#f0b95b);color:#5a3a16;text-align:center;padding:10px 0;box-sizing:border-box"><div style="font-size:18px;font-weight:700">Subscribe Now</div><div style="font-size:10px;margin-top:2px">'+r+'/week for the first 1 week'+((c.retain?(c.retainRenew||c.week):c.week)?', then '+p2(c.retain?(c.retainRenew||c.week):c.week)+'/week':'')+'</div></div><div style="width:84%;font-size:10px;color:#bbb;margin-top:10px">Auto-renew, Cancel anytime</div></div>';
 }
 function videoPhone(c,regs,id,showRetain){
  var ben='<span class="benefits"><span><i aria-hidden="true" class="watch-all"></i>Watch All For Free</span><span><i aria-hidden="true" class="ad-free"></i>Ad-Free</span></span>';
@@ -2518,10 +2521,10 @@ function openH5Editor(mode,r){
  function card(t,cls,inner){return '<div class="h5-subscription-card'+cls+'" data-c="'+t+'"><h4>'+t+'</h4><div class="h5-subscription-card__prices">'+inner+'</div></div>';}
  var cards='';
  if(C.daily)cards+=card('日卡','',fi('订阅价格',selH('日卡订阅价格','日卡暂不可选',true)));
- cards+=card('周卡',' h5-subscription-card--weekly',fi(' 首订优惠 '+helpBtn('首次订阅按优惠价收费，后续每周按所选周卡原价续订。','h5-subscription-offer-help','查看周卡首订优惠说明'),selH('周卡首订优惠价格','请选择首订优惠'))+fi(' 退出挽留 '+helpBtn(RETAIN_TIP,'h5-subscription-offer-help','查看退出挽留说明',360),selH('周卡退出挽留价格','请选择退出挽留'),' is-retain')+fi('周卡原价',selH('周卡原价','请选择周卡'),' is-week'));
+ cards+=card('周卡',' h5-subscription-card--weekly',fi(' 首订优惠 '+helpBtn('首次订阅按优惠价收费，后续每周按所选周卡原价续订。','h5-subscription-offer-help','查看周卡首订优惠说明'),selH('周卡首订优惠价格','请选择首订优惠'))+fi('周卡原价',selH('周卡原价','请选择周卡'),' is-week'));
  cards+=card('月卡','',fi('订阅价格',selH('月卡订阅价格','请选择月卡')));
  if(C.year)cards+=card('年卡','',fi('订阅价格',selH('年卡订阅价格','请选择年卡')));
- var body='<form class="el-form template-editor-form mobile-form '+C.formCls+' el-form--label-top" onsubmit="return false"><section class="template-editor-section"><div class="template-editor-section__header"><h3>基本信息</h3></div>'+nameItem+'</section><section class="template-editor-section"><div class="template-editor-section__header"><h3>订阅档位</h3></div><div class="h5-subscription-cards">'+cards+'</div><div class="el-form-item__error" id="hSubErr" style="display:none;position:static;padding-top:6px">请至少配置一个订阅档位或内购档位</div></section><section class="template-editor-section"><div class="template-editor-section__header"><h3>'+C.gearSec+'</h3><span class="template-editor-count" id="gCnt">0 / 6</span></div><div class="gear-grid" id="gGrid"></div></section></form>';
+ var body='<form class="el-form template-editor-form mobile-form '+C.formCls+' el-form--label-top" onsubmit="return false"><section class="template-editor-section"><div class="template-editor-section__header"><h3>基本信息</h3></div>'+nameItem+'</section><section class="template-editor-section"><div class="template-editor-section__header"><h3>订阅档位</h3></div><div class="h5-subscription-cards">'+cards+'</div><div class="el-form-item__error" id="hSubErr" style="display:none;position:static;padding-top:6px">请至少配置一个订阅档位或内购档位</div></section><section class="template-editor-section"><div class="template-editor-section__header"><h3>退出挽留 '+helpBtn(RETAIN_TIP,'h5-subscription-offer-help','查看退出挽留说明',360)+'</h3></div><div class="el-form-item is-retain el-form-item--small" style="width:360px"><div class="el-form-item__content">'+selH('退出挽留价格','请选择退出挽留')+'</div></div></section><section class="template-editor-section"><div class="template-editor-section__header"><h3>'+C.gearSec+'</h3><span class="template-editor-count" id="gCnt">0 / 6</span></div><div class="gear-grid" id="gGrid"></div></section></form>';
  var w=mkDialog('',title,body,'<button type="button" class="el-button el-button--default el-button--small" data-x="cancel"><span>取消</span></button><button type="button" class="el-button el-button--primary el-button--small" data-x="submit"><span>提交</span></button>','<div id="phoneHost" style="display:contents"></div>');
  $('.recharge-template-editor',w).setAttribute('aria-label',title);
  var nameIn=$('.el-form-item.'+C.nameCls+' input',w),nameFi=$('.el-form-item.'+C.nameCls,w),host=$('#phoneHost',w),grid=$('#gGrid',w);grid.setAttribute('data-v-41079e18','');
@@ -2529,7 +2532,7 @@ function openH5Editor(mode,r){
  nameIn.value=form.name;
  function cardEl(t){return $('.h5-subscription-card[data-c="'+t+'"]',w);}
  function selOf(t,i){return $$('.el-select',cardEl(t))[i||0];}
- var sOffer=selOf('周卡',0),sRetain=selOf('周卡',1),sWeek=selOf('周卡',2),sMonth=selOf('月卡'),sYear=C.year?selOf('年卡'):null;
+ var sOffer=selOf('周卡',0),sRetain=$('.is-retain .el-select',w),sWeek=selOf('周卡',1),sMonth=selOf('月卡'),sYear=C.year?selOf('年卡'):null;
  U.bindSelect(sOffer,optList(C.offers));U.bindSelect(sWeek,optList(allowedWeek(C,form.cfg.offer)));U.bindSelect(sMonth,optList(C.month));U.bindSelect(sRetain,[]);
  if(sYear)U.bindSelect(sYear,optList(C.yearOpts));
  if(C.daily){var sd=selOf('日卡');U.bindSelect(sd,optList([9.99,14.99]));}
@@ -2540,15 +2543,16 @@ function openH5Editor(mode,r){
   var c=form.cfg;
   sWeek.setOptions(optList(allowedWeek(C,c.offer)));
   if(c.week&&allowedWeek(C,c.offer).map(String).indexOf(String(c.week))<0)c.week='';
-  var rl=retainOpts(C,c);
-  sRetain.setOptions(optList(rl));
-  if(c.retain&&rl.map(String).indexOf(String(c.retain))<0)c.retain='';
+  var rl=retainOpts(C,c),keys=rl.map(function(p){return p[0]+'|'+p[1];});
+  if(c.retain&&!c.retainRenew){var m=retainPairs(C).filter(function(p){return String(p[0])===String(c.retain);});var pm=m.filter(function(p){return String(p[1])===String(c.week);})[0]||m[0];if(pm)c.retainRenew=String(pm[1]);}
+  if(c.retain&&keys.indexOf(c.retain+'|'+c.retainRenew)<0){c.retain='';c.retainRenew='';}
+  sRetain.setOptions(retainOptList(rl));
   var rInp=$('input',sRetain);rInp.placeholder=rl.length?'请选择退出挽留':'暂无可选的退出挽留价格';
-  setSel(sRetain,c.retain);
+  setSel(sRetain,c.retain?c.retain+'|'+c.retainRenew:'');
   setSel(sOffer,c.offer);setSel(sWeek,c.week);setSel(sMonth,c.month);if(sYear)setSel(sYear,c.year);
-  $('.is-week',w).classList.toggle('is-required',!!(c.offer||c.retain));
-  if(!c.offer&&!c.retain)clrErr($('.is-week',w));
-  cardEl('周卡').classList.toggle('h5-subscription-card--configured',!!(c.offer||c.retain||c.week));
+  $('.is-week',w).classList.toggle('is-required',!!c.offer);
+  if(!c.offer)clrErr($('.is-week',w));
+  cardEl('周卡').classList.toggle('h5-subscription-card--configured',!!(c.offer||c.week));
   cardEl('月卡').classList.toggle('h5-subscription-card--configured',!!c.month);
   if(sYear)cardEl('年卡').classList.toggle('h5-subscription-card--configured',!!c.year);
   $('#hSubErr',w).style.display='none';
@@ -2556,8 +2560,8 @@ function openH5Editor(mode,r){
  }
  /* 首订优惠：再点一次已选项 = 取消选择 */
  sOffer.addEventListener('click',function(e){var it=e.target.closest('.el-select-dropdown__item');if(it&&it.dataset.v===String(form.cfg.offer||'')){e.stopImmediatePropagation();U.closeAllSelects();form.cfg.offer='';sync();}},true);
- sRetain.addEventListener('click',function(e){var it=e.target.closest('.el-select-dropdown__item');if(it&&it.dataset.v===String(form.cfg.retain||'')){e.stopImmediatePropagation();U.closeAllSelects();form.cfg.retain='';sync();}},true);
- sRetain.addEventListener('uchange',function(){form.cfg.retain=sRetain.getValue();sync();});
+ sRetain.addEventListener('click',function(e){var it=e.target.closest('.el-select-dropdown__item');if(it&&form.cfg.retain&&it.dataset.v===form.cfg.retain+'|'+form.cfg.retainRenew){e.stopImmediatePropagation();U.closeAllSelects();form.cfg.retain='';form.cfg.retainRenew='';sync();}},true);
+ sRetain.addEventListener('uchange',function(){var v=sRetain.getValue().split('|');form.cfg.retain=v[0]||'';form.cfg.retainRenew=v[1]||'';sync();});
  sOffer.addEventListener('uchange',function(){form.cfg.offer=sOffer.getValue();sync();});
  sWeek.addEventListener('uchange',function(){form.cfg.week=sWeek.getValue();clrErr($('.is-week',w));sync();});
  sMonth.addEventListener('uchange',function(){form.cfg.month=sMonth.getValue();sync();});
@@ -2584,11 +2588,11 @@ function openH5Editor(mode,r){
  $('[data-x=submit]',w).onclick=function(){
   var name=nameIn.value.trim(),ok=true,c=form.cfg;clrErr(nameFi);clrErr($('.is-week',w));
   if(!name||name.length>30){errTo(nameFi,book?'请输入模板名称':'请输入 1 到 30 个字符');ok=false;}
-  if((c.offer||c.retain)&&!c.week){errTo($('.is-week',w),'请选择周卡原价');ok=false;}
+  if(c.offer&&!c.week){errTo($('.is-week',w),'请选择周卡原价');ok=false;}
   if(!c.week&&!c.month&&!c.year&&!c.retain&&!form.regs.length){$('#hSubErr',w).style.display='block';ok=false;}
   if(!ok)return;
   var st=loadStore();
-  var rec={tab:kind,h5:true,kind:kind,name:name,cfg:{offer:c.offer||'',retain:c.retain||'',week:c.week||'',month:c.month||'',year:c.year||''},regs:form.regs.map(function(g){return {price:g.price,coin:g.coin,bonus:g.bonus,opt:g.opt};}),creator:'developer',created:now(),editable:true};
+  var rec={tab:kind,h5:true,kind:kind,name:name,cfg:{offer:c.offer||'',retain:c.retain||'',retainRenew:c.retainRenew||'',week:c.week||'',month:c.month||'',year:c.year||''},regs:form.regs.map(function(g){return {price:g.price,coin:g.coin,bonus:g.bonus,opt:g.opt};}),creator:'developer',created:now(),editable:true};
   if(mode==='edit'&&r){rec.key=r.key;rec.created=r.created;rec.creator=r.creator;st.user=st.user.map(function(u){return u.key===r.key?rec:u;});}
   else{rec.key='u:'+Date.now();st.user.unshift(rec);}
   saveStore(st);close();PG.no=1;render();
@@ -2641,15 +2645,16 @@ function dq_(s){return function(){return document.querySelector('.recharge-templ
 function sec_(t){return function(){var h=[].slice.call(document.querySelectorAll('.recharge-template-layer.u-dlg-open .template-editor-section__header h3')).filter(function(x){return x.textContent.trim()===t;})[0];return h&&h.closest('.template-editor-section');};}
 function th_(t){return function(){return [].slice.call(document.querySelectorAll('.table-container .el-table__header-wrapper th')).filter(function(x){return x.textContent.trim()===t;})[0];};}
 function item_(t,lab){return function(){var f=[].slice.call(document.querySelectorAll('.recharge-template-layer.u-dlg-open .el-form-item')).filter(function(x){var l=x.querySelector('.el-form-item__label');return l&&l.textContent.replace(/\s/g,'').indexOf(lab)===0;})[0];return f;};}
+function ret_(){var e=document.querySelector('.recharge-template-layer.u-dlg-open .is-retain');return e&&e.closest('.template-editor-section');}
 var RT='.recharge-template-filters';
 var PD=[
  {g:'退出挽留配置（本期新增）',items:[
-  {t:"字段位置",dlg:'videoH5',el:item_('','退出挽留'),c:["网文H5、短剧H5 的新增、编辑弹窗中，订阅档位的「周卡」卡片内新增「退出挽留」下拉框，位于首订优惠之后、周卡原价之前。", "非必填。标签后的「？」悬停可查看说明和展示规则。"]},
-  {t:"配置规则",dlg:'videoH5',el:item_('','退出挽留'),c:["与首订优惠不关联，可单独配置，也可同时配置。", "只有同时配置了首订优惠，退出挽留价格才有限制：必须低于首订优惠价格，下拉里只显示低于它的价格；没有可选价格时显示「暂无可选的退出挽留价格」。","退出挽留的可选价格按《短剧H5档位一览》《网文H5档位一览》配置，随所选周卡原价、首订优惠联动：选了周卡原价，只显示该周卡对应的退出挽留价格；再选了首订优惠，只显示与该首订优惠配对的价格。","选择了退出挽留或首订优惠中的任意一个，周卡原价即为必选项。", "把首订优惠改小，导致已选的退出挽留不再低于它时，退出挽留自动清空。", "只配退出挽留、不配首订优惠，不限制价格。"]},
-  {t:"弹窗价格取值",dlg:'videoH5',el:item_('','退出挽留'),c:["只配退出挽留：弹窗价格为所选的退出挽留价格。", "只配首订优惠：弹窗价格为所选的首订优惠价格。", "两者都配置：弹窗价格为退出挽留价格。", "两者都不配置：没有退出挽留弹窗。"]},
+  {t:"字段位置",dlg:'videoH5',el:ret_,c:["网文H5、短剧H5 的新增、编辑弹窗中，「订阅档位」下方新增独立的「退出挽留」一栏，不在周卡卡片内。", "下拉单选，非必填，选项可清空。选项显示为「首订 $X · 续订 $Y」：X 为退出挽留的首订价格，Y 为续订价格。", "标题后的「？」悬停可查看说明和展示规则。"]},
+  {t:"配置规则",dlg:'videoH5',el:ret_,c:["退出挽留与首订优惠、周卡原价的配置互不依赖，单独存在：可以只配退出挽留，也可以和首订优惠同时配置；配置退出挽留不要求选择周卡原价。", "唯一的限制：同时配置了首订优惠时，退出挽留的首订价格必须低于首订优惠价格，下拉里只显示低于它的选项；没有可选项时显示「暂无可选的退出挽留价格」。", "没有配置首订优惠时，下拉里显示全部选项，不限制价格。", "把首订优惠改小，导致已选的退出挽留不再低于它时，退出挽留自动清空。", "可选项按《短剧H5档位一览》《网文H5档位一览》配置。"]},
+  {t:"弹窗价格取值",dlg:'videoH5',el:ret_,c:["只配退出挽留：弹窗价格为所选的退出挽留价格。", "只配首订优惠：弹窗价格为所选的首订优惠价格。", "两者都配置：弹窗价格为退出挽留价格。", "两者都不配置：没有退出挽留弹窗。"]},
   {t:"退出挽留弹窗预览",dlg:'videoH5',el:function(){var a=document.querySelectorAll('.recharge-template-layer.u-dlg-open .recharge-phone-preview');return a[1]||a[0];},c:["配置了首订优惠或退出挽留后，付费墙预览右侧多出第二个手机预览，单独展示退出挽留弹窗，不覆盖付费墙预览。"]},
-  {t:"退出挽留？提示内容",dlg:'videoH5',el:item_('','退出挽留'),c:["退出挽留弹窗将在用户退出付费墙时出现。", "价格规则：退出挽留与首订优惠可单独配置；同时配置时，退出挽留价格须低于首订优惠价格。", "弹窗价格：只配退出挽留，取所选的退出挽留价格；只配首订优惠，取所选的首订优惠价格；两者都配置，取退出挽留价格；两者都不配置，不出现退出挽留弹窗。", "展示规则：首订优惠和退出挽留弹窗各自记录“已购”。用户在没有有效 VIP 时再次买入，开启新周期，两个“已购”标记清零，重新获得资格。", "以下两种情况不重置：VIP 有效期内再次买入；VIP 到期后没有再次买入（沿用上一周期状态）。", "两种优惠都未购买：首订优惠和退出挽留弹窗都展示。", "已购首订优惠：首订优惠不展示；VIP 在期时退出挽留弹窗不展示，VIP 过期后展示。", "已购退出挽留：退出挽留弹窗不展示；VIP 在期时首订优惠不展示，VIP 过期后展示。", "两种优惠都已购买：都不展示。"]},
-  {t:"保存与列表",dlg:'videoH5',el:function(){return document.querySelector('.recharge-template-layer.u-dlg-open [data-x=submit]');},c:["退出挽留价格随模版保存，列表「档位」列的订阅模版中，周卡后面追加「退出挽留 $价格」。"]}
+  {t:"退出挽留？提示内容",dlg:'videoH5',el:ret_,c:["退出挽留弹窗将在用户退出付费墙时出现。", "价格规则：退出挽留与首订优惠各自独立配置，互不依赖；同时配置时，退出挽留价格须低于首订优惠价格。", "弹窗价格：只配退出挽留，取所选的退出挽留价格；只配首订优惠，取所选的首订优惠价格；两者都配置，取退出挽留价格；两者都不配置，不出现退出挽留弹窗。", "展示规则：首订优惠和退出挽留弹窗各自记录“已购”。用户在没有有效 VIP 时再次买入，开启新周期，两个“已购”标记清零，重新获得资格。", "以下两种情况不重置：VIP 有效期内再次买入；VIP 到期后没有再次买入（沿用上一周期状态）。", "两种优惠都未购买：首订优惠和退出挽留弹窗都展示。", "已购首订优惠：首订优惠不展示；VIP 在期时退出挽留弹窗不展示，VIP 过期后展示。", "已购退出挽留：退出挽留弹窗不展示；VIP 在期时首订优惠不展示，VIP 过期后展示。", "两种优惠都已购买：都不展示。"]},
+  {t:"保存与列表",dlg:'videoH5',el:function(){return document.querySelector('.recharge-template-layer.u-dlg-open [data-x=submit]');},c:["退出挽留随模版保存。列表「档位」列的订阅模版中，新增一项「退出挽留 · 首订 $X · 续订 $Y」，与周卡、月卡并列。"]}
  ]}
 ];
 window.PD_ITEMS=PD;
