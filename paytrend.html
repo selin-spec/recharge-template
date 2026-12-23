@@ -2033,7 +2033,7 @@ var TREE=[
  {t:'网文H5',c:[['p:21','CraveFiction']]}];
 function inApps(r){return !ST.apps.length||ST.apps.indexOf('p:'+r.platform)>=0;}
 function inTpl(r){return !ST.tpl||(ST.tpl!=='0'&&String(r.id)===String(ST.tpl));}
-var SHOW={};COLS.forEach(function(c,i){SHOW[i+1]=true;});
+var SHOW={};COLS.forEach(function(c,i){SHOW[i+1]=true;});SHOW[9]=false;
 
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return [].slice.call((r||document).querySelectorAll(s));}
@@ -2263,7 +2263,7 @@ function openDrawer(){
  var body=$('#ptDrawerBody');
  if(!body){body=document.createElement('div');body.id='ptDrawerBody';body.className='pt-drawer-body';d.appendChild(body);}
  var h='<div class="pt-drawer-list">';
- COLS.forEach(function(c,i){var on=SHOW[i+1];h+='<label class="el-checkbox'+(on?' is-checked':'')+'"><span class="el-checkbox__input'+(on?' is-checked':'')+(i===0?' is-disabled':'')+'"><span class="el-checkbox__inner"></span><input type="checkbox" class="el-checkbox__original" data-i="'+(i+1)+'"'+(on?' checked':'')+(i===0?' disabled':'')+'></span><span class="el-checkbox__label">'+esc(c)+'</span></label>';});
+ COLS.forEach(function(c,i){if(i===8)return;var on=SHOW[i+1];h+='<label class="el-checkbox'+(on?' is-checked':'')+'"><span class="el-checkbox__input'+(on?' is-checked':'')+(i===0?' is-disabled':'')+'"><span class="el-checkbox__inner"></span><input type="checkbox" class="el-checkbox__original" data-i="'+(i+1)+'"'+(on?' checked':'')+(i===0?' disabled':'')+'></span><span class="el-checkbox__label">'+esc(c)+'</span></label>';});
  h+='</div><div class="pt-drawer-ft"><button type="button" class="el-button el-button--default el-button--small" id="ptDrCancel"><span>取消</span></button><button type="button" class="el-button el-button--primary el-button--small" id="ptDrOk"><span>确定</span></button></div>';
  body.innerHTML=h;
  $$('.el-checkbox',body).forEach(function(l){l.addEventListener('click',function(e){var ip=$('input',l);if(ip.disabled)return;e.preventDefault();ip.checked=!ip.checked;l.classList.toggle('is-checked',ip.checked);$('.el-checkbox__input',l).classList.toggle('is-checked',ip.checked);});});
@@ -2271,7 +2271,7 @@ function openDrawer(){
  modal.style.display='block';w.style.display='block';w.style.zIndex='2001';$('.el-drawer__container',w).classList.add('el-drawer__open');
  function close(){w.style.display='none';modal.style.display='none';}
  $('#ptDrCancel').onclick=close;$('.el-drawer__close-btn',w).onclick=close;modal.onclick=close;
- $('#ptDrOk').onclick=function(){$$('input[data-i]',body).forEach(function(ip){SHOW[+ip.dataset.i]=ip.checked;});SHOW[1]=true;close();applyLayout();};
+ $('#ptDrOk').onclick=function(){$$('input[data-i]',body).forEach(function(ip){SHOW[+ip.dataset.i]=ip.checked;});SHOW[1]=true;SHOW[9]=false;close();applyLayout();};
 }
 function initScroll(){
  var bw=$('.pt-root .el-table__body-wrapper'),hw=$('.pt-root .el-table__header-wrapper'),fb=$('.pt-root .el-table__fixed-body-wrapper'),t=$('.pt-root .el-table');
@@ -2304,11 +2304,11 @@ var PD=[
  {g:'页面概述',items:[
   {t:'页面定位',el:q_('.pt-root .search-bar-form'),c:['入口：左侧菜单「统计报表 → 付费趋势(by充值模版)」。','用途：按充值模版汇总所选归因时间范围内的用户、成本和后续付费表现，比较各模版的获客成本与回本进度。','本页为只读统计页，不提供新增、编辑、删除操作。']},
   {t:'权限说明',el:function(){return [].slice.call(document.querySelectorAll('.sidebar-menu li')).filter(function(x){return x.textContent.trim()==='付费趋势(by充值模版)';})[0];},c:['与「付费趋势」查看权限一致。']},
-  {t:'数据口径',el:h_(1),c:['统计人群按用户归因时间确定，后续支付回填到原归因批次。','每行是一个充值模版：该模版下所有链接在所选归因时间范围内带来的用户、成本和后续收入。','总计行覆盖当前筛选条件下的全部模版，人数、成本和收入分别汇总后重新计算比率，不取各行比率的平均值。','同一用户被再次归因，或在不同模版的链接下出现，会在各自模版下分别计入，不做跨模版去重。','所选归因时间范围内没有新增用户、成本和收入的模版不展示。']}
+  {t:'数据口径',el:h_(1),c:['统计人群按用户归因时间确定，后续支付回填到原归因批次。','每行是一个充值模版：该模版下所有链接在所选归因时间范围内带来的用户、成本和后续收入。','总计行覆盖当前筛选条件下的全部模版，人数、成本和收入分别汇总后重新计算比率，不取各行比率的平均值。','同一用户被再次归因，或在不同模版的链接下出现，会在各自模版下分别计入，不做跨模版去重。','所选归因时间范围内没有新增用户、成本和收入的模版不展示。','备注：成本相关数据均不剔除非充值模版的活动类数据；营收相关数据（累计充值、节点累计充值、各日充值及回本率）均剔除。']}
  ]},
  {g:'字段口径概述',items:[
   {t:'三个时间维度',el:f_('归因时间'),c:['用户归因时间：用户被记录到推广链接的日期，起止日期均包含在内。它确定新增用户、成本和后续收入归属，默认按日，也可按月。','节点日期（时间节点）：所有归因批次共用的收入截止日期，包含当天。它只截取节点累计充值和节点回本率；未指定时取数据更新日期。','第 1 日至第 n 日：从每批用户的归因日分别起算，归因当天为第 1 日，次日零点进入第 2 日，用于比较相同观察时长的收入和回本进度。']},
-  {t:'数据来源与汇总链路',el:h_(1),c:['链接日统计：按推广链接、日期、平台和系统记录新增、首日付费、消耗及媒体回传收入。用于新增用户、D1 付费人数与金额、成本、媒体营收。','付费人数统计：从已支付、非测试订单统计用户的累计支付次数，再按归因日期汇总。用于总付费人数、2/3/4 付费人数。','充值趋势统计：按用户归因日与收入发生日交叉记录金额。用于累计充值、节点累计充值、各日充值与回本。','同一行的成本、人数和收入使用相同的推广范围；平台、内容、语言、链接、投放人、投放组、系统等筛选项都会影响纳入范围。']},
+  {t:'数据来源与汇总链路',el:h_(1),c:['链接日统计：按推广链接、日期、平台和系统记录新增、首日付费和消耗。用于新增用户、D1 付费人数与金额、成本。','付费人数统计：从已支付、非测试订单统计用户的累计支付次数，再按归因日期汇总。用于总付费人数、2/3/4 付费人数。','充值趋势统计：按用户归因日与收入发生日交叉记录金额。用于累计充值、节点累计充值、各日充值与回本。','同一行的成本、人数和收入使用相同的推广范围；平台、内容、语言、链接、投放人、投放组、系统等筛选项都会影响纳入范围。']},
   {t:'总计与单位',el:function(){return document.querySelector('.pt-root .el-table__fixed-body-wrapper tbody tr td');},c:['总计覆盖符合筛选条件的全部充值模版，包含未在当前页展示的模版；成本、人数和收入分别汇总后重新计算比率。','金额按来源值除以 100，不带币种；成本和倍率通常保留两位小数；回本率以百分数显示，80 表示 80%。','成本为 0 时，所有回本率均显示 0。']}
  ]},
  {g:'筛选区',items:[
@@ -2322,10 +2322,9 @@ var PD=[
   {t:"总付费人数/总客单价",el:h_(5),c:["业务定义：总付费人数为该批用户截至数据更新时至少成功支付一次的人数；总客单价为每名累计付费用户对应的平均收入。", "来源：总付费人数来自付费人数统计，累计充值来自充值趋势统计。", "计算规则：总客单价 = 累计充值 ÷ 总付费人数。", "边界：包含归因日之后首次付费的用户，不受时间节点截断；同一用户多笔订单只计一名付费用户；总付费人数为 0 时显示 0；纳入广告变现（IAA）收入时，分子可能包含非付费用户贡献的收入。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
   {t:"D1付费人数/D1客单价",el:h_(6),c:["业务定义：D1 付费人数为归因当日发生支付的用户数；D1 客单价为首日付费用户的人均支付金额。", "来源：链接日统计的首日付费人数与首日金额。", "计算规则：D1 客单价 = 首日金额合计 ÷ D1 付费人数。", "边界：按月汇总时，仍加总每批用户各自的首日人数；分母为 0 时显示 0；不使用趋势表的第 1 日金额。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
   {t:"2/3/4付费人数",el:h_(7),c:["业务定义：累计已支付订单数分别不少于 2、3、4 次的用户数；下一行百分比为对应人数占总付费人数的比例。", "来源：付费人数统计。", "计算规则：订单统计排除测试订单，有母链接的子链接并入母链接；在归因日、归并后链接、内容和系统相同的范围内，按用户累计支付次数。", "边界：三项互相包含（2 付费包含 3、4 付费，4 付费包含支付 5 次及以上的用户），不可相加；跨分组直接加总，同一用户可能在不同分组重复出现。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
-  {t:"累计充值",el:h_(8),c:["业务定义：归因用户截至数据更新时贡献的收入。", "来源：充值趋势统计。", "计算规则：按归因范围汇总金额，原值 ÷ 100。", "边界：未按支付日期设置上限，包含所选归因时间范围结束日之后的收入，可超过 180 日；纳入广告变现（IAA）收入时，金额可包含广告变现收入；回本率以累计充值为分子。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
-  {t:"媒体营收",el:h_(9),c:["业务定义：媒体回传并按广告组、推广链接与事件日期汇总的收入。", "来源：链接日统计。", "计算规则：媒体收入原值合计 ÷ 100；斜杠后为媒体回本率 = 媒体营收 ÷ 成本 × 100%。", "边界：受媒体归因及回传进度影响，不随时间节点变化；与累计充值可能覆盖同一笔交易，两项不相加。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
+  {t:"累计充值",el:h_(8),c:["业务定义：归因用户截至数据更新时贡献的收入。", "来源：充值趋势统计。", "计算规则：按归因范围汇总金额，原值 ÷ 100。", "备注：营收已剔除非充值模版的活动类数据。", "边界：未按支付日期设置上限，包含所选归因时间范围结束日之后的收入，可超过 180 日；纳入广告变现（IAA）收入时，金额可包含广告变现收入；回本率以累计充值为分子。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
   {t:"节点累计充值/回本率",el:h_(10),c:["业务定义：所选人群在时间节点当天结束前已产生的收入，及其对应的回本率。", "来源：充值趋势统计。", "计算规则：只累计发生日期不晚于时间节点的金额，再 ÷ 100；节点回本率 = 节点累计充值 ÷ 成本 × 100%。", "边界：归因晚于时间节点的批次通常为 0；未来节点不包含预测收入；成本仍覆盖整个归因区间，节点早于归因区间结束日时需特别注意。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
-  {t:"成本",el:h_(11),c:["业务定义：所选推广范围的投放消耗。", "来源：广告组日报按链接、日期、系统与平台汇总后写入链接日统计。", "计算规则：汇总成本原值 ÷ 100。", "边界：节点回本及各日回本均使用该行完整成本，不随收入观察天数变化。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
+  {t:"成本",el:h_(11),c:["业务定义：所选推广范围的投放消耗。", "来源：广告组日报按链接、日期、系统与平台汇总后写入链接日统计。", "计算规则：汇总成本原值 ÷ 100。", "备注：成本不剔除非充值模版的活动类数据。", "边界：节点回本及各日回本均使用该行完整成本，不随收入观察天数变化。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
   {t:"回本率/回本倍率（截止当前）",el:h_(12),c:["业务定义：当前回本率为截至现有数据，累计收入覆盖该批投放成本的比例；当前回本倍率为当前回本率相对第 1 日回本率的倍数。", "来源：充值趋势统计与链接日统计。", "计算规则：当前回本率 = 累计充值 ÷ 成本 × 100%；当前回本倍率 = 当前回本率 ÷ 第 1 日回本率，两项先保留两位。", "边界：100% 表示累计收入等于投放成本，未扣除其他经营费用；成本为 0 时回本率为 0；第 1 日回本率为 0 时倍率为 0，即使后续已有充值。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
   {t:"第1日至第30日",el:h_(13),c:["业务定义：每一日包含充、增、回、倍四项，用于比较相同观察时长的回本进度。", "来源：充值趋势统计。", "计算规则：充 = 恰好落在第 n 日的收入，原值 ÷ 100，第 1 日为归因当天的收入；增 = 当日收入 ÷ 成本 × 100%；回 = 第 1 至第 n 日收入之和 ÷ 成本 × 100%；倍 = 第 n 日累计回本率 ÷ 第 1 日累计回本率。", "边界：没有对应记录时充为 0；首日的增与回相同，不计算相对前一天的增长率；没有当日收入时，回保留此前累计值；成本为 0 时回本率为 0；第 1 日回本率为 0 时，各日倍率均为 0；时间节点不截断逐日趋势。", "比较长期回本时，宜选取已经历完整观察期的批次；总计按相同期数汇总各批次收入，并使用全部批次的成本。", "按充值模版汇总：取该模版在所选归因时间范围内的汇总值。"]},
   {t:'分页',el:q_('.pt-root .el-pagination'),c:['位置：列表底部。','共 N 条：当前筛选条件下展示的模版数。','每页条数：10、20、30、50、100，默认 30 条/页。']}
