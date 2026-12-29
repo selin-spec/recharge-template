@@ -2652,6 +2652,8 @@ function iapLevels(u,order){
  return o.map(function(i){return u.lv[i];});
 }
 function iapMonthOpts(c){return c.week?(IC.monthMap[c.week]||IC.monthAll):IC.monthAll;}
+function iapQuarterOpts(c){return IC.quarter;}
+function iapYearOpts(c){return IC.year;}
 function iapSubText(c,order){
  c=iapEff(c);var a=[];
  (order||IC.order).forEach(function(k){
@@ -2784,6 +2786,8 @@ function openIapEditor(mode,r,appId){
   $('input',sOffer).placeholder=c.week?'请选择首周折扣比例':'请先选择周卡原价';
   sMonth.setOptions(optList(iapMonthOpts(c)));
   if(c.month&&iapMonthOpts(c).map(String).indexOf(String(c.month))<0)c.month='';
+  sQuarter.setOptions(optList(iapQuarterOpts(c)));if(c.quarter&&iapQuarterOpts(c).map(String).indexOf(String(c.quarter))<0)c.quarter='';
+  sYear.setOptions(optList(iapYearOpts(c)));if(c.year&&iapYearOpts(c).map(String).indexOf(String(c.year))<0)c.year='';
   setSel(sOffer,c.disc);setSel(sWeek,c.week);setSel(sMonth,c.month);setSel(sQuarter,c.quarter);setSel(sYear,c.year);setSel(sUnlock,form.unlock);
   var calc=$('.iap-offer-calc',w);if(calc){if(c.disc&&c.week){calc.style.display='block';calc.innerHTML='<div>折扣后周卡价格 <b style="color:#303133;font-size:14px">'+p2(iapOfferPrice(c))+'</b></div><div>首周价，之后按原价 '+p2(c.week)+' 续订</div>';}else calc.style.display='none';}
   cardEl('week').classList.toggle('h5-subscription-card--configured',!!(c.disc||c.week));
@@ -2908,7 +2912,7 @@ var PD=[
   {t:"包类型标签",tab:'iap',el:function(){return document.querySelectorAll('.package-tabs .el-radio-button')[4];},c:["包类型新增「小程序IAP」，与 Kalos包、网文APP、网文H5、短剧H5 并列。","切换后列表只显示小程序IAP的模板。"]},
   {t:"新增：先选所属包",tab:'iap',el:function(){return document.querySelector('.recharge-template-filters .el-button--success');},c:["点击「新增」，在按钮下方弹出所属包列表（KumiTV(IAP)、HitDrama(IAP)、ReelLuxe(IAP)、DramaCatch(IAP)、DramaHook(IAAP)、PocketPlay(IAP)），选择后进入新增弹窗。","新增弹窗里的所属包为选择结果，只读，不能再改。","创建投放链接时，只展示所选应用包对应的模板。"]},
   {t:"所属包搜索与列表字段",tab:'iap',el:function(){return document.querySelector('.recharge-template-filters [data-field-name="iap_app"]');},c:["筛选区新增「所属包」，下拉单选，可清空，点击「查询」后按所属包过滤模板。","列表在「模板名称」后新增「所属包」列，显示模板所属的应用包。","「档位」列：第一行为订阅档位（按设置的顺序），第二行为常规档位（批量解锁）模板及其级数。"]},
-  {t:"订阅档位与排序",dlg:'iap',el:sec_('订阅档位'),c:["支持周卡、月卡、季卡、年卡，均为非必选；订阅档位和常规档位至少配置一项才能提交。","季卡、年卡价格固定，下拉里只有一个可选价格。","周卡原价与月卡价格联动：选定周卡原价后，月卡下拉只显示该周卡原价对应已申请组合内的价格。","每个档位卡片右上角有排序图标，按住拖动可调整周卡、月卡、季卡、年卡的先后；右侧手机预览按调整后的顺序展示，未配置的档位不展示。"]},
+  {t:"订阅档位与排序",dlg:'iap',el:sec_('订阅档位'),c:["订阅档位包含周卡、月卡、季卡、年卡，均为非必选；订阅档位和常规档位至少配置一项才能提交。","周卡：配置项为周卡原价、首周折扣比例。先选周卡原价，再选首周折扣比例；首周折扣比例为下拉单选，选项为 10%、20%、30%、40%、50%、60%、70%、80%，显示为「优惠 X%」，再次点击已选项可取消；选择后自动显示折扣后周卡价格（按折扣比例计算的参考值，以平台实际价格为准），用户首周按该价格支付，之后按周卡原价续订；清空周卡原价时，已选的首周折扣比例同时清空。","月卡：配置项为订阅价格，下拉单选；选定周卡原价后，月卡只显示该周卡原价对应已申请组合内的价格。","季卡：配置项为订阅价格，与月卡逻辑一致。","年卡：配置项为订阅价格，与月卡逻辑一致。","每个档位卡片右上角有排序图标，按住拖动可调整周卡、月卡、季卡、年卡的先后；右侧手机预览按调整后的顺序展示，未配置的档位不展示。"]},
   {t:"周卡原价与首周折扣比例",dlg:'iap',el:item_('iap','周卡原价'),c:["周卡卡片中先选「周卡原价」，再选「首周折扣比例」；首周折扣比例只支持周卡。","首周折扣比例在选择周卡原价后才可选，选项为 10%、20%、30%、40%、50%、60%、70%、80% 共 8 档，显示为「优惠 X%」；再点一次已选项可取消。","选择后，下方自动显示「折扣后周卡价格」：用户首周按折扣后价格支付，之后按周卡原价续订。折扣后价格为按折扣比例计算的参考值，以平台实际价格为准。","首周折扣比例由小程序侧预先配置，投放后台只选择，不能输入。","清空周卡原价时，已选的首周折扣比例同时清空。"]},
   {t:"退出挽留",dlg:'iap',el:function(){return document.querySelector('.recharge-template-layer.u-dlg-open .is-retain');},c:["退出挽留属于订阅档位，位于订阅档位的周卡、月卡、季卡、年卡下方。","本期退出挽留置灰，不能选择。","配置了周卡首订优惠后，右侧会多出一个手机预览，展示退出挽留弹窗，弹窗价格取所选的首订优惠价格。"]},
   {t:"常规档位（批量解锁）",dlg:'iap',el:sec_('常规档位（批量解锁）'),c:["按集数（级数）解锁，不是购买金币，也不展示价格和「豆」。","「解锁模板」下拉选择小程序侧预先配置的低充、中充（默认）、高充模板，选择后下方展示该模板的级数和优惠比例，只读不可修改。","每个档位卡片右上角有排序图标，可拖动调整级数的先后，预览按调整后的顺序展示。","预览中的价格位置用「?」占位，因为价格随每部剧的集数和时长变化，创建模板时无法估算。","常规档位为非必选，不选则该模板为纯订阅。"]},
