@@ -2695,7 +2695,7 @@ function iapPhone(c,order,ut,lvOrder,panel,id){
  $$('*',root).concat([root]).forEach(function(e){if(inn.contains(e)){e.setAttribute('data-v-'+X,'');}if(e===inn||!inn.contains(e))e.setAttribute('data-v-2c8101e4','');});
  return d.innerHTML;
 }
-var IAP_UNLOCK_TIP='常规档位按集数（级数）解锁，价格随每部剧的集数和时长变化，创建模板时无法估算，因此这里只展示级数和优惠比例，预览中的价格用「?」占位。<br>解锁模板由小程序侧预先配置，投放后台只能选择，不能修改级数和优惠比例，可以拖动调整展示顺序。';
+var IAP_UNLOCK_TIP='常规档位按集数（级数）解锁，价格随每部剧的集数和时长变化，创建模板时无法估算。';
 function openIapEditor(mode,r,appId){
  var form={name:'',app:appId||'',cfg:{},order:IC.order.slice(),unlock:'',lvOrder:null};
  if(r){form.name=mode==='copy'?r.name+'-副本0':r.name;form.app=r.app||form.app;form.cfg=JSON.parse(JSON.stringify(r.cfg||{}));form.order=(r.order||IC.order).slice();form.unlock=r.unlock||'';form.lvOrder=r.lvOrder?r.lvOrder.slice():null;}
