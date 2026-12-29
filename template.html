@@ -2892,7 +2892,7 @@ function item_(t,lab){return function(){var f=[].slice.call(document.querySelect
 function ret_(){var e=document.querySelector('.recharge-template-layer.u-dlg-open .is-retain');return e&&e.closest('.template-editor-section');}
 var RT='.recharge-template-filters';
 var PD=[
- {g:'退出挽留配置（本期新增）',items:[
+ {g:'退出挽留配置（本期新增）',tabs:[2,3],items:[
   {t:"字段位置",dlg:'videoH5',el:ret_,c:["网文H5、短剧H5 的新增、编辑弹窗中，「订阅档位」下方新增独立的「退出挽留」一栏，不在周卡卡片内。", "下拉单选，非必填，选项可清空。选项显示为「首订 $X · 续订 $Y」：X 为退出挽留的首订价格，Y 为续订价格。", "标题后的「？」悬停可查看说明和展示规则。"]},
   {t:"配置规则",dlg:'videoH5',el:ret_,c:["退出挽留与首订优惠、周卡原价的配置互不依赖，单独存在：可以只配退出挽留，也可以和首订优惠同时配置；配置退出挽留不要求选择周卡原价。", "唯一的限制：同时配置了首订优惠时，退出挽留的首订价格必须低于首订优惠价格，下拉里只显示低于它的选项；没有可选项时显示「暂无可选的退出挽留价格」。", "没有配置首订优惠时，下拉里显示全部选项，不限制价格。", "把首订优惠改小，导致已选的退出挽留不再低于它时，退出挽留自动清空。", "可选项按《短剧H5档位一览》《网文H5档位一览》配置。"]},
   {t:"弹窗价格取值",dlg:'videoH5',el:ret_,c:["只配退出挽留：弹窗价格为所选的退出挽留价格。", "只配首订优惠：弹窗价格为所选的首订优惠价格。", "两者都配置：弹窗价格为退出挽留价格。", "两者都不配置：没有退出挽留弹窗。"]},
@@ -2901,7 +2901,7 @@ var PD=[
   {t:"保存与列表",dlg:'videoH5',el:function(){return document.querySelector('.recharge-template-layer.u-dlg-open [data-x=submit]');},c:["退出挽留随模版保存。列表「档位」列的订阅模版中，新增一项「退出挽留 · 首订 $X · 续订 $Y」，与周卡、月卡并列。"]}
  ]}
 
- ,{g:'小程序IAP（本期新增）',items:[
+ ,{g:'小程序IAP（本期新增）',tabs:[4],items:[
   {t:"包类型标签",tab:'iap',el:function(){return document.querySelectorAll('.package-tabs .el-radio-button')[4];},c:["包类型新增「小程序IAP」，与 Kalos包、网文APP、网文H5、短剧H5 并列。","切换后列表只显示小程序IAP的模板。"]},
   {t:"新增：先选所属包",tab:'iap',el:function(){return document.querySelector('.recharge-template-filters .el-button--success');},c:["点击「新增」，在按钮下方弹出所属包列表（KumiTV(IAP)、HitDrama(IAP)、ReelLuxe(IAP)、DramaCatch(IAP)、DramaHook(IAAP)、PocketPlay(IAP)），选择后进入新增弹窗。","新增弹窗里的所属包为选择结果，只读，不能再改。","创建投放链接时，只展示所选应用包对应的模板。"]},
   {t:"所属包搜索与列表字段",tab:'iap',el:function(){return document.querySelector('.recharge-template-filters [data-field-name="iap_app"]');},c:["筛选区新增「所属包」，下拉单选，可清空，点击「查询」后按所属包过滤模板。","列表在「模板名称」后新增「所属包」列，显示模板所属的应用包。","「档位」列：第一行为订阅档位（按设置的顺序），第二行为常规档位（批量解锁）模板及其级数。"]},
@@ -2932,7 +2932,8 @@ window.PD_ENSURE=function(it){
 </script><script>(function(){
 var PD=window.PD_ITEMS;
 var pdBody=document.getElementById('pdBody'),pdSvg=document.getElementById('pdSvg'),pdBtn=document.getElementById('pdBtn'),pdPin=null,pdHover=null;
-function pdRender(){var h='',n=0;PD.forEach(function(g,gi){h+='<div class="pg"><h5>'+g.g+'</h5>';g.items.forEach(function(it,ii){n++;h+='<div class="pi" data-g="'+gi+'" data-i="'+ii+'"><b><em>'+n+'</em><span class="tt">'+it.t+'</span></b><ul>'+it.c.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';});h+='</div>';});pdBody.innerHTML=h;}
+function pdTab(){var rs=[].slice.call(document.querySelectorAll('.package-tabs .el-radio-button'));for(var i=0;i<rs.length;i++){if(rs[i].classList.contains('is-active'))return i;}return 0;}
+function pdRender(){var h='',n=0,cur=pdTab();PD.forEach(function(g,gi){if(g.tabs&&g.tabs.indexOf(cur)<0)return;h+='<div class="pg"><h5>'+g.g+'</h5>';g.items.forEach(function(it,ii){n++;h+='<div class="pi" data-g="'+gi+'" data-i="'+ii+'"><b><em>'+n+'</em><span class="tt">'+it.t+'</span></b><ul>'+it.c.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';});h+='</div>';});if(!h)h='<div class="pg"><h5>暂无说明</h5><div style="padding:12px 4px;color:#909399">当前包类型暂无页面说明</div></div>';pdBody.innerHTML=h;}
 function pdItem(el){return PD[+el.dataset.g].items[+el.dataset.i];}
 function pdEnsure(it){if(window.PD_ENSURE)window.PD_ENSURE(it);}
 function pdDraw(){
@@ -2979,6 +2980,7 @@ if(PD_CAN){document.body.classList.add('pd-can');
 }
 
 pdRender();
+[].forEach.call(document.querySelectorAll('.package-tabs .el-radio-button'),function(r){r.addEventListener('click',function(){setTimeout(function(){pdPin=pdHover=null;pdSvg.innerHTML='';pdRender();var q=document.getElementById('pdQ');if(q&&q.value)q.dispatchEvent(new Event('input'));if(document.body.classList.contains('pd-edit'))pdSetEditable(true);},0);});});
 document.getElementById('pdQ').addEventListener('input',function(){var q=this.value.trim().toLowerCase();
  [].forEach.call(pdBody.querySelectorAll('.pg'),function(g){var any=false;[].forEach.call(g.querySelectorAll('.pi'),function(p){var ok=!q||pdItem(p).t.toLowerCase().indexOf(q)>=0;p.classList.toggle('hide',!ok);if(ok)any=true;});g.classList.toggle('hide',!any);});pdHover=null;pdSvg.innerHTML='';});
 pdBody.addEventListener('mouseover',function(e){var p=e.target.closest('.pi');if(!p)return;if(pdHover&&pdHover.node===p)return;var it=pdItem(p);pdEnsure(it);pdHover={node:p,it:it};var t=it.el&&it.el();if(t)pdScrollTo(t);setTimeout(pdDraw,40);setTimeout(pdDraw,200);});
