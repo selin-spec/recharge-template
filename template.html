@@ -2639,6 +2639,9 @@ var IC={
  order:['week','month','quarter','year'],
  names:{week:'周卡',month:'月卡',quarter:'季卡',year:'年卡'}
 };
+function iapPct(o,w){return Math.round((1-(+o)/(+w))*100);}
+function iapOffersFor(w){return w?IC.offers.filter(function(o){return (IC.weekMap[o]||[]).map(String).indexOf(String(w))>=0;}):[];}
+function iapOfferOpts(w){return iapOffersFor(w).map(function(o){return {v:String(o),t:'优惠 '+iapPct(o,w)+'%'};});}
 function iapApp(id){var a=IC.apps.filter(function(x){return x[0]===id;})[0];return a?a[1]:'';}
 function iapPanel(id){return IC.first.indexOf(id)>=0?'first':'third';}
 function iapUnlock(k){return IC.unlock.filter(function(x){return x.k===k;})[0]||null;}
@@ -2706,7 +2709,7 @@ function openIapEditor(mode,r,appId){
  var HD='<i class="el-icon-rank iap-handle" title="拖动排序" style="cursor:grab;color:#909399;margin-left:auto"></i>';
  function card(k,t,cls,inner){return '<div class="h5-subscription-card'+cls+'" data-c="'+t+'" data-k="'+k+'"><h4 style="display:flex;align-items:center">'+t+HD+'</h4><div class="h5-subscription-card__prices">'+inner+'</div></div>';}
  var cardMap={
-  week:card('week','周卡',' h5-subscription-card--weekly',fi(' 首订优惠 '+helpBtn('首次订阅按优惠价收费，后续每周按所选周卡原价续订。','h5-subscription-offer-help','查看周卡首订优惠说明'),selH('周卡首订优惠价格','请选择首订优惠'))+fi('周卡原价',selH('周卡原价','请选择周卡'),' is-week')),
+  week:card('week','周卡',' h5-subscription-card--weekly',fi('周卡原价',selH('周卡原价','请选择周卡'),' is-week')+fi(' 折扣比例 '+helpBtn('折扣比例由小程序侧预先配置。选择后自动计算折扣后的周卡价格：用户首周按折扣后价格支付，之后按周卡原价续订。','h5-subscription-offer-help','查看折扣比例说明'),selH('周卡折扣比例','请先选择周卡原价'))+'<div class="iap-offer-calc" style="width:100%;margin-top:8px;font-size:12px;line-height:1.6;color:#909399;display:none"></div>'),
   month:card('month','月卡','',fi('订阅价格',selH('月卡订阅价格','请选择月卡'))),
   quarter:card('quarter','季卡','',fi('订阅价格',selH('季卡订阅价格','请选择季卡'))),
   year:card('year','年卡','',fi('订阅价格',selH('年卡订阅价格','请选择年卡')))};
@@ -2721,8 +2724,8 @@ function openIapEditor(mode,r,appId){
  drawCards();
  function cardEl(k){return $('.h5-subscription-card[data-k="'+k+'"]',w);}
  function selOf(k,i){return $$('.el-select',cardEl(k))[i||0];}
- var sOffer=selOf('week',0),sWeek=selOf('week',1),sMonth=selOf('month'),sQuarter=selOf('quarter'),sYear=selOf('year'),sUnlock=$('.is-unlock .el-select',w);
- U.bindSelect(sOffer,optList(IC.offers));U.bindSelect(sWeek,optList(IC.weekNo));U.bindSelect(sMonth,optList(IC.monthAll));
+ var sWeek=selOf('week',0),sOffer=selOf('week',1),sMonth=selOf('month'),sQuarter=selOf('quarter'),sYear=selOf('year'),sUnlock=$('.is-unlock .el-select',w);
+ U.bindSelect(sOffer,[]);U.bindSelect(sWeek,optList(IC.weekNo));U.bindSelect(sMonth,optList(IC.monthAll));
  U.bindSelect(sQuarter,optList(IC.quarter));U.bindSelect(sYear,optList(IC.year));
  U.bindSelect(sUnlock,IC.unlock.map(function(u){return {v:u.k,t:u.t};}));
  [sOffer,sWeek,sMonth,sQuarter,sYear,sUnlock].forEach(clearable);
@@ -2744,8 +2747,8 @@ function openIapEditor(mode,r,appId){
   o.splice(after?ti+1:ti,0,dragKey);form.order=o;dragKey='';
   drawCards();rebindCards();sync();});
  function rebindCards(){
-  sOffer=selOf('week',0);sWeek=selOf('week',1);sMonth=selOf('month');sQuarter=selOf('quarter');sYear=selOf('year');
-  U.bindSelect(sOffer,optList(IC.offers));U.bindSelect(sWeek,optList(IC.weekNo));U.bindSelect(sMonth,optList(IC.monthAll));U.bindSelect(sQuarter,optList(IC.quarter));U.bindSelect(sYear,optList(IC.year));
+  sWeek=selOf('week',0);sOffer=selOf('week',1);sMonth=selOf('month');sQuarter=selOf('quarter');sYear=selOf('year');
+  U.bindSelect(sOffer,[]);U.bindSelect(sWeek,optList(IC.weekNo));U.bindSelect(sMonth,optList(IC.monthAll));U.bindSelect(sQuarter,optList(IC.quarter));U.bindSelect(sYear,optList(IC.year));
   [sOffer,sWeek,sMonth,sQuarter,sYear].forEach(clearable);bindHelp(cardsBox);wireCards();}
  function wireCards(){
   sOffer.addEventListener('click',function(e){var it=e.target.closest('.el-select-dropdown__item');if(it&&it.dataset.v===String(form.cfg.offer||'')){e.stopImmediatePropagation();U.closeAllSelects();form.cfg.offer='';sync();}},true);
@@ -2775,13 +2778,13 @@ function openIapEditor(mode,r,appId){
   var m=o.splice(lvDrag,1)[0];o.splice(to,0,m);form.lvOrder=o;lvDrag=-1;drawUnlock();preview();});
  function sync(){
   var c=form.cfg;
-  sWeek.setOptions(optList(c.offer?(IC.weekMap[c.offer]||[]):IC.weekNo));
-  if(c.week&&(c.offer?(IC.weekMap[c.offer]||[]):IC.weekNo).map(String).indexOf(String(c.week))<0)c.week='';
+  if(c.offer&&iapOffersFor(c.week).map(String).indexOf(String(c.offer))<0)c.offer='';
+  sOffer.setOptions(iapOfferOpts(c.week));
+  $('input',sOffer).placeholder=c.week?'请选择折扣比例':'请先选择周卡原价';
   sMonth.setOptions(optList(iapMonthOpts(c)));
   if(c.month&&iapMonthOpts(c).map(String).indexOf(String(c.month))<0)c.month='';
   setSel(sOffer,c.offer);setSel(sWeek,c.week);setSel(sMonth,c.month);setSel(sQuarter,c.quarter);setSel(sYear,c.year);setSel(sUnlock,form.unlock);
-  $('.is-week',w).classList.toggle('is-required',!!c.offer);
-  if(!c.offer)clrErr($('.is-week',w));
+  var calc=$('.iap-offer-calc',w);if(calc){if(c.offer&&c.week){calc.style.display='block';calc.innerHTML='<div>折扣后周卡价格 <b style="color:#303133;font-size:14px">'+p2(c.offer)+'</b></div><div>首周价，之后按原价 '+p2(c.week)+' 续订</div>';}else calc.style.display='none';}
   cardEl('week').classList.toggle('h5-subscription-card--configured',!!(c.offer||c.week));
   ['month','quarter','year'].forEach(function(k){cardEl(k).classList.toggle('h5-subscription-card--configured',!!c[k]);});
   $('#hSubErr',w).style.display='none';
@@ -2799,7 +2802,6 @@ function openIapEditor(mode,r,appId){
  $('[data-x=submit]',w).onclick=function(){
   var name=nameIn.value.trim(),ok=true,c=form.cfg;clrErr(nameFi);clrErr($('.is-week',w));
   if(!name||name.length>30){errTo(nameFi,'请输入 1 到 30 个字符');ok=false;}
-  if(c.offer&&!c.week){errTo($('.is-week',w),'请选择周卡原价');ok=false;}
   if(!c.week&&!c.month&&!c.quarter&&!c.year&&!form.unlock){$('#hSubErr',w).style.display='block';ok=false;}
   if(!ok)return;
   var st=loadStore();
@@ -2906,7 +2908,7 @@ var PD=[
   {t:"新增：先选所属包",tab:'iap',el:function(){return document.querySelector('.recharge-template-filters .el-button--success');},c:["点击「新增」，在按钮下方弹出所属包列表（KumiTV(IAP)、HitDrama(IAP)、ReelLuxe(IAP)、DramaCatch(IAP)、DramaHook(IAAP)、PocketPlay(IAP)），选择后进入新增弹窗。","新增弹窗里的所属包为选择结果，只读，不能再改。","创建投放链接时，只展示所选应用包对应的模板。"]},
   {t:"所属包搜索与列表字段",tab:'iap',el:function(){return document.querySelector('.recharge-template-filters [data-field-name="iap_app"]');},c:["筛选区新增「所属包」，下拉单选，可清空，点击「查询」后按所属包过滤模板。","列表在「模板名称」后新增「所属包」列，显示模板所属的应用包。","「档位」列：第一行为订阅档位（按设置的顺序），第二行为常规档位（批量解锁）模板及其级数。"]},
   {t:"订阅档位与排序",dlg:'iap',el:sec_('订阅档位'),c:["支持周卡、月卡、季卡、年卡，均为非必选；订阅档位和常规档位至少配置一项才能提交。","季卡、年卡价格固定，下拉里只有一个可选价格。","周卡原价与月卡价格联动：选定周卡原价后，月卡下拉只显示该周卡原价对应已申请组合内的价格。","每个档位卡片右上角有排序图标，按住拖动可调整周卡、月卡、季卡、年卡的先后；右侧手机预览按调整后的顺序展示，未配置的档位不展示。"]},
-  {t:"首订优惠与周卡原价",dlg:'iap',el:item_('iap','首订优惠'),c:["首订优惠只支持周卡，下拉单选，再点一次已选项可取消。","选择首订优惠后，周卡原价必填；周卡原价下拉只显示该首订优惠价格对应的原价。","首订优惠价格由小程序侧预先配置，投放后台只选择，不能输入折扣比例。"]},
+  {t:"周卡原价与折扣比例",dlg:'iap',el:item_('iap','周卡原价'),c:["周卡卡片中先选「周卡原价」，再选「折扣比例」；折扣比例只支持周卡。","折扣比例在选择周卡原价后才可选，只显示该周卡原价已配置的折扣，显示为「优惠 X%」；再点一次已选项可取消。","选择折扣比例后，下方自动显示「折扣后周卡价格」：用户首周按折扣后价格支付，之后按周卡原价续订。","折扣比例和折扣后价格由小程序侧预先配置，投放后台只选择，不能输入。","更换周卡原价后，已选的折扣比例不在新原价的可选范围内时自动清空。"]},
   {t:"退出挽留",dlg:'iap',el:function(){return document.querySelector('.recharge-template-layer.u-dlg-open .is-retain');},c:["退出挽留属于订阅档位，位于订阅档位的周卡、月卡、季卡、年卡下方。","本期退出挽留置灰，不能选择。","配置了周卡首订优惠后，右侧会多出一个手机预览，展示退出挽留弹窗，弹窗价格取所选的首订优惠价格。"]},
   {t:"常规档位（批量解锁）",dlg:'iap',el:sec_('常规档位（批量解锁）'),c:["按集数（级数）解锁，不是购买金币，也不展示价格和「豆」。","「解锁模板」下拉选择小程序侧预先配置的低充、中充（默认）、高充模板，选择后下方展示该模板的级数和优惠比例，只读不可修改。","每个档位卡片右上角有排序图标，可拖动调整级数的先后，预览按调整后的顺序展示。","预览中的价格位置用「?」占位，因为价格随每部剧的集数和时长变化，创建模板时无法估算。","常规档位为非必选，不选则该模板为纯订阅。"]},
   {t:"预览面板",dlg:'iap',el:function(){return document.querySelector('.recharge-template-layer.u-dlg-open .recharge-phone-preview');},c:["预览是一方面板还是三方面板，由所选的所属包决定，弹窗里不再单独选择。","KumiTV(IAP)、HitDrama(IAP) 使用一方面板样式；ReelLuxe(IAP)、DramaCatch(IAP)、DramaHook(IAAP)、PocketPlay(IAP) 使用三方面板样式。"]}
